@@ -11,6 +11,7 @@
   <style>
     :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #193241; background: #eef2f4; }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body { margin: 0; padding: 2.25rem 1.1rem; }
     main { max-width: 70rem; margin: auto; overflow: hidden; background: #f7f9fa; border: 1px solid #d6dfe4; border-radius: 12px; box-shadow: 0 16px 44px #15324412; }
     .hero { padding: 3rem clamp(1.5rem, 8vw, 6rem); color: white; background: #203b4a; }
@@ -86,6 +87,35 @@
     .column-label { font-size: .7rem; padding-top: .5rem; }
     .distribution { margin-top: 1rem; }
     .distribution .column-chart { gap: .15rem; }
+    button { font: inherit; cursor: pointer; }
+    .button { padding: .65rem .9rem; color: #193241; background: white; border: 1px solid #9aafb4; border-radius: 5px; font-size: .82rem; font-weight: 600; }
+    .button:hover { background: #e4efec; border-color: #226d78; }
+    button:focus-visible { outline: 3px solid #b75434; outline-offset: 3px; }
+    .explore-actions, .map-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+    .explore-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin: 1.2rem 0; }
+    .stat-card { padding: 1rem; background: #f0f4f5; border-radius: 8px; min-width: 0; }
+    .stat-card dt { font-size: .78rem; color: #60737e; }
+    .stat-card dd { margin: .5rem 0 0; font-weight: 700; font-size: clamp(1rem, 2.5vw, 1.5rem); overflow-wrap: anywhere; }
+    .stat-card small { display: block; color: #60737e; font-size: .72rem; font-weight: 400; margin-top: .5rem; }
+    .range-control { grid-column: 1 / -1; border: 1px solid #cfdddf; padding: 1rem; border-radius: 5px; min-width: 0; }
+    .range-control legend { font-size: .82rem; font-weight: 600; padding: 0 .4rem; }
+    .distance-slider { position: relative; height: 2.3rem; margin: .5rem 0 1rem; }
+    .distance-slider::before { content: ''; position: absolute; top: .95rem; height: .4rem; left: 0; right: 0; border-radius: 5px; background: linear-gradient(to right, #cfdddf var(--start), #226d78 var(--start), #226d78 var(--end), #cfdddf var(--end)); }
+    .distance-slider input { appearance: none; position: absolute; top: 0; left: 0; width: 100%; height: 2.3rem; background: transparent; pointer-events: none; margin: 0; border: 0; }
+    .distance-slider input::-webkit-slider-thumb { appearance: none; width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 3px solid #226d78; background: white; pointer-events: auto; cursor: grab; }
+    .distance-slider input::-moz-range-thumb { width: .8rem; height: .8rem; border-radius: 50%; border: 3px solid #226d78; background: white; pointer-events: auto; cursor: grab; }
+    .distance-slider input:focus-visible { outline: 2px solid #b75434; outline-offset: 2px; }
+    .range-numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .explore-map { width: 100%; display: block; background: #f2f6f8; border: 1px solid #d6e1e5; border-radius: 8px; margin-top: 1rem; }
+    .map-marker { cursor: pointer; }
+    .map-marker circle { fill: #226d78; stroke: white; stroke-width: 2; vector-effect: non-scaling-stroke; }
+    .map-marker[aria-pressed="true"] circle { fill: #b75434; }
+    .map-marker:hover circle, .map-marker:focus circle { fill: #b75434; stroke: #193241; stroke-width: 3; }
+    .map-marker:focus { outline: none; }
+    .city-buttons { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1rem; }
+    .city-buttons .button { padding: .45rem .65rem; font-size: .75rem; }
+    .city-buttons [aria-pressed="true"] { color: white; background: #226d78; }
+    .share-field { width: 100%; padding: .65rem; border: 1px solid #9aafb4; border-radius: 5px; font: inherit; margin-top: .5rem; }
     .price { color: #263e4d; font-size: .86rem; font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -113,6 +143,10 @@
       .metric-row { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 3.5rem; gap: .4rem; }
       .metric-label { font-size: .72rem; }
       .metric-value { font-size: .75rem; }
+      .explore-stats { grid-template-columns: 1fr; gap: .5rem; }
+      .stat-card { display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
+      .stat-card dd { margin: 0; text-align: right; font-size: 1.15rem; }
+      .stat-card small { grid-column: 1 / -1; }
       th, td { padding: .65rem .35rem; font-size: .78rem; }
       th:first-child, td:first-child { width: 2.2rem; }
       .table-wrap { overflow: visible; }
@@ -130,12 +164,56 @@
         <p class="eyebrow">College-town home sales</p>
         <h1>What makes a college-town market?</h1>
         <p class="intro">Explore typical home prices and the influence of unusually large sales across 18 cities and towns.</p>
-        <nav aria-label="Questions"><a href="#q1">Q1 · Prices</a><a href="#q2">Q2 · Outliers</a><a href="#q3">Q3 · Rankings</a><a href="#q4">Q4 · Annual change</a><a href="#q5">Q5 · Market speed</a><a href="#q6">Q6 · Property taxes</a><a href="#q7">Q7 · Bedrooms</a><a href="#q8">Q8 · Price ranges</a><a href="#q9">Q9 · Monthly sales</a><a href="#q10">Q10 · Campus distance</a></nav>
+        <nav aria-label="Sections"><a href="#explore">Explore sales</a><a href="#q1">Q1 · Prices</a><a href="#q2">Q2 · Outliers</a><a href="#q3">Q3 · Rankings</a><a href="#q4">Q4 · Annual change</a><a href="#q5">Q5 · Market speed</a><a href="#q6">Q6 · Property taxes</a><a href="#q7">Q7 · Bedrooms</a><a href="#q8">Q8 · Price ranges</a><a href="#q9">Q9 · Monthly sales</a><a href="#q10">Q10 · Campus distance</a></nav>
       </div>
     </header>
     <div class="content">
       <div class="summary" aria-live="polite"><span><strong id="city-count">—</strong> cities</span><span><strong id="sale-count">—</strong> qualifying sales</span></div>
       <div class="rule"><strong>Price scope</strong><span>Valid prices are $10,000–$5,000,000, inclusive. Q2 and Q3’s unrestricted ranking use all rows. Q1–Q6 always use the full dataset under their stated rules. Cities include their state.</span></div>
+    <section class="panel" id="explore" aria-labelledby="explore-title">
+      <p class="eyebrow" style="color:#226d78">Explore the market</p>
+      <h2 id="explore-title">Find the sales that matter to you</h2>
+      <p class="answer">Choose a market, year, bedroom count, and budget. These filters update this exploration section. Q1–Q6 keep their full-dataset answers, and Q7–Q10 use their own controls.</p>
+      <div class="controls" id="explore-controls">
+        <label class="control" for="explore-campus">Campus area<select id="explore-campus" disabled><option value="">All campus areas</option></select></label>
+        <label class="control" for="explore-city">City<select id="explore-city" disabled><option value="">All cities</option></select></label>
+        <label class="control" for="explore-year">Sale year<select id="explore-year" disabled><option value="">All years</option></select></label>
+        <label class="control" for="explore-beds">Bedrooms, exactly<select id="explore-beds" disabled><option value="">Any bedroom count</option></select></label>
+        <label class="control" for="explore-price-min">Minimum price, USD<input id="explore-price-min" type="number" min="0" step="any" value="10000" disabled></label>
+        <label class="control" for="explore-price-max">Maximum price, USD<input id="explore-price-max" type="number" min="0" step="any" value="5000000" disabled></label>
+        <label class="control" for="explore-basement">Basement<select id="explore-basement" disabled><option value="">Any</option><option value="1">Yes</option><option value="0">No</option><option value="unknown">Unknown</option></select></label>
+        <fieldset class="range-control">
+          <legend>Distance from campus, miles</legend>
+          <div class="distance-slider" id="distance-slider" style="--start:0%;--end:100%">
+            <input id="explore-distance-min-slider" type="range" min="0" max="15.1" step="any" value="0" aria-label="Minimum distance from campus slider" disabled>
+            <input id="explore-distance-max-slider" type="range" min="0" max="15.1" step="any" value="15.1" aria-label="Maximum distance from campus slider" disabled>
+          </div>
+          <div class="range-numbers">
+            <label class="control" for="explore-distance-min">Minimum miles<input id="explore-distance-min" type="number" min="0" max="15.1" step="any" value="0" disabled></label>
+            <label class="control" for="explore-distance-max">Maximum miles<input id="explore-distance-max" type="number" min="0" max="15.1" step="any" value="15.1" disabled></label>
+          </div>
+        </fieldset>
+      </div>
+      <div class="explore-actions"><button type="button" class="button" id="explore-reset" disabled>Reset exploration filters</button><button type="button" class="button" id="share-view" disabled>Copy link to this view</button></div>
+      <p class="status" id="share-status" role="status"></p>
+      <label class="control" id="share-fallback-label" for="share-fallback" hidden>Copy this address<input class="share-field" id="share-fallback" readonly></label>
+      <p class="answer" id="explore-status" aria-live="polite">Loading exploration data…</p>
+      <dl class="explore-stats">
+        <div class="stat-card"><dt>Matching sales</dt><dd id="explore-count">—</dd><small>Within the valid-price scope</small></div>
+        <div class="stat-card"><dt>Median sale price</dt><dd id="explore-median">—</dd><small>US dollars, all matching sales</small></div>
+        <div class="stat-card"><dt>Median days on market</dt><dd id="explore-days">—</dd><small id="explore-days-count">Requires both listing and contract dates</small></div>
+      </dl>
+      <h3>Select a city on the map</h3>
+      <p class="hint">Select a marker or city button to filter this section. Use zoom to separate nearby towns. Locations are each city’s median sale latitude and longitude.</p>
+      <div class="map-actions"><button class="button" type="button" id="map-zoom-in" aria-label="Zoom map in" disabled>Zoom in</button><button class="button" type="button" id="map-zoom-out" aria-label="Zoom map out" disabled>Zoom out</button><button class="button" type="button" id="map-fit" disabled>Show all cities</button><button class="button" type="button" id="map-clear" disabled>Clear map selection</button></div>
+      <svg class="explore-map" id="explore-map" viewBox="0 0 1000 560" role="group" aria-labelledby="map-title map-description"><title id="map-title">City locations in the contiguous United States</title><desc id="map-description">Select a city marker to filter the exploration results. The city buttons below provide the same choices.</desc><image href="us-outline.svg" width="1000" height="560"/><g id="map-markers"></g></svg>
+      <p class="status" id="map-selection" aria-live="polite">All cities selected.</p>
+      <div class="city-buttons" id="map-city-buttons" aria-label="Choose a city"></div>
+      <p class="hint">Map outline made with <a href="https://www.naturalearthdata.com/">Natural Earth</a>. All city coordinates are computed from the home sales dataset.</p>
+      <h3>Median sale price by city in this view</h3>
+      <p class="hint">City, state · Bar length shows US dollars from zero · Counts are matching sales · Cities without matches appear as no data</p>
+      <div class="chart interactive-chart" id="explore-chart"></div>
+    </section>
     <section class="panel" id="q1" aria-labelledby="chart-title">
       <div class="panel-head"><h2 id="chart-title">Q1. Which city has the highest median sale price?</h2></div>
       <p class="answer" id="q1-answer">Calculating the median for each city…</p>
@@ -242,6 +320,7 @@
       <p class="answer">Valid prices are $10,000–$5,000,000 inclusive. Cities combine city and state. Campus areas use the university field. Q2 uses all prices, as does Q3’s unrestricted ranking. Q4 uses the sale date’s calendar year and compares medians. Q5 uses contract date minus list date in whole days, with both dates required. Blank dates are excluded from this calculation, and a same-day contract counts as zero days.</p>
       <p class="answer">Q6 divides summed annual taxes by summed sale prices for the same eligible sales. Eligible sales have a valid price, annual tax greater than zero, and annual tax strictly below 10% of the sale price. Missing values are excluded only from calculations requiring them. Sales retain their listing IDs, including sales sharing an address. Ties receive equal ranks using competition ranking. All calculations use full precision before display rounding.</p>
       <p class="answer">Q7 matches the exact bedroom count. Q8 applies the selected inclusive price range and requires both dates. Q9 uses all prices, groups by sale date, and includes zero-sale months. Q10 matches the selected campus, maximum budget, and minimum bedrooms. Its median distance uses reported miles to campus, a straight-line measure. Q7–Q10 have independent controls that leave Q1–Q6 fixed. Empty selections display a message rather than a zero median.</p>
+      <p class="answer">Exploration filters apply the valid-price scope plus the selected inclusive price and distance ranges. Bedrooms match exactly. Basement values use 1 for Yes, 0 for No, and blank for Unknown. All years includes sales without a sale date; a selected year requires that date. Price medians and sale counts use all matching sales; days-on-market summaries use only matches with both dates. Exploration and question settings are saved in the URL. City map markers use median latitude and longitude across each city’s original sales. The outline uses public-domain Natural Earth geography.</p>
       <p class="answer">These questions use bar, slope, dot, column, and histogram charts. <a href="docs/data_description_sheet.md">Read the dataset description</a> or <a href="data/college_town_home_sales.csv">download the original CSV</a>.</p>
     </section>
     </div>
@@ -249,6 +328,7 @@
   <footer>Source: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026. Values are as reported by the source. Prices are shown in whole US dollars. Q1 uses $10,000–$5,000,000 inclusive. Q2 uses all rows and calculates the gap as 100 × (mean − median) / median. Blank prices are excluded rather than treated as zero. These answers use the full dataset under each question’s rules.</footer>
   <script src="analysis.js"></script>
   <script src="interactive.js"></script>
+  <script src="explore.js"></script>
   <script>
     const cutoff = 10000;
     const ceiling = 5000000;
@@ -347,6 +427,7 @@
         const sales = rows.map(row => Object.fromEntries(headers.map((header, index) => [header, row[index] ?? ""])));
         renderAdditionalQuestions(sales);
         initializeInteractiveQuestions(sales);
+        initializeExplore(sales);
       } catch (error) {
         document.getElementById("chart-status").textContent = error.message;
         document.getElementById("chart-status").classList.add("error");
@@ -355,6 +436,7 @@
         document.getElementById("q1-answer").textContent = "The sales data could not be loaded. Please refresh to try again.";
         document.getElementById("q2-answer").textContent = "The sales data could not be loaded. Please refresh to try again.";
         for (const question of [3, 4, 5, 6, 7, 8, 9, 10]) document.getElementById(`q${question}-answer`).textContent = "The analysis could not be loaded. Please refresh to try again.";
+        document.getElementById("explore-status").textContent = "The exploration data could not be loaded. Please refresh to try again.";
       }
     }
 
