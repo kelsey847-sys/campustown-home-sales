@@ -183,14 +183,14 @@ function renderAdditionalQuestions(sourceRows) {
         svg.append(element);
         return element;
       };
-      add('text', { x: 0, y: 18, fill: '#193241', 'font-size': 12, 'font-weight': 700 }, 'All rows');
-      add('text', { x: width, y: 18, fill: '#193241', 'font-size': 12, 'font-weight': 700, 'text-anchor': 'end' }, 'Valid prices');
+      add('text', { x: 0, y: 18, fill: 'var(--ink)', 'font-size': 12, 'font-weight': 700 }, 'All rows');
+      add('text', { x: width, y: 18, fill: 'var(--ink)', 'font-size': 12, 'font-weight': 700, 'text-anchor': 'end' }, 'Valid prices');
       const y = rank => 46 + (rank - 1) * 31;
       for (const item of items) {
-        const color = item.movement ? '#b75434' : '#9aafb4';
+        const color = item.movement ? 'var(--accent)' : 'var(--bar)';
         add('line', { x1: 125, y1: y(item.allRank) - 4, x2: width - 125, y2: y(item.scopedRank) - 4, stroke: color, 'stroke-width': item.movement ? 2.5 : 1.3 });
-        add('text', { x: 0, y: y(item.allRank), fill: '#193241', 'font-size': 11 }, `${item.allRank}. ${item.city}`);
-        add('text', { x: width, y: y(item.scopedRank), fill: '#193241', 'font-size': 11, 'text-anchor': 'end' }, `${item.scopedRank}. ${item.city}`);
+        add('text', { x: 0, y: y(item.allRank), fill: 'var(--ink)', 'font-size': 11 }, `${item.allRank}. ${item.city}`);
+        add('text', { x: width, y: y(item.scopedRank), fill: 'var(--ink)', 'font-size': 11, 'text-anchor': 'end' }, `${item.scopedRank}. ${item.city}`);
       }
       container.append(svg);
     };

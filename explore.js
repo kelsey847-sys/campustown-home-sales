@@ -32,6 +32,8 @@ function initializeExplore(sourceRows) {
   let lastCity = '';
   const points = new Map();
   const cityButtons = new Map();
+  let currentStats = [];
+  let currentValid = true;
 
   addOptions('explore-campus', campuses);
   addOptions('explore-city', cities);
@@ -41,10 +43,13 @@ function initializeExplore(sourceRows) {
   element('explore-distance-max').value = distanceLimit;
   element('explore-distance-max-slider').value = distanceLimit;
   for (const input of document.querySelectorAll('#explore input, #explore select, #explore button')) input.disabled = false;
+  populateComparison();
+  for (const select of document.querySelectorAll('#compare select')) select.disabled = false;
 
   const filterIds = ['explore-campus', 'explore-city', 'explore-year', 'explore-beds', 'explore-price-min', 'explore-price-max', 'explore-basement', 'explore-distance-min', 'explore-distance-max'];
   const questionIds = ['q7-beds', 'q8-min', 'q8-max', 'q9-city', 'q9-year', 'q10-campus', 'q10-budget', 'q10-beds'];
-  const sharedIds = [...filterIds, ...questionIds];
+  const comparisonIds = ['compare-kind', 'compare-left', 'compare-right'];
+  const sharedIds = [...filterIds, ...questionIds, ...comparisonIds, 'explore-sort'];
   const defaults = Object.fromEntries(sharedIds.map(id => [id, element(id).value]));
   buildMap();
   new ResizeObserver(updateMapView).observe(map);
@@ -70,6 +75,20 @@ function initializeExplore(sourceRows) {
     });
   }
   for (const id of questionIds) element(id).addEventListener(element(id).tagName === 'SELECT' ? 'change' : 'input', saveAddress);
+  element('compare-kind').addEventListener('change', () => {
+    populateComparison();
+    renderComparison();
+    saveAddress();
+  });
+  for (const id of ['compare-left', 'compare-right']) element(id).addEventListener('change', () => { renderComparison(); saveAddress(); });
+  for (const button of document.querySelectorAll('#explore-table [data-sort]')) button.addEventListener('click', () => {
+    const [currentKey, currentDirection] = element('explore-sort').value.split('-');
+    const key = button.dataset.sort;
+    const direction = key === currentKey ? (currentDirection === 'asc' ? 'desc' : 'asc') : key === 'city' ? 'asc' : 'desc';
+    element('explore-sort').value = `${key}-${direction}`;
+    renderTable(currentStats, currentValid);
+    saveAddress();
+  });
   element('explore-reset').addEventListener('click', () => {
     for (const id of filterIds) element(id).value = defaults[id];
     reconcileCity();
@@ -171,6 +190,9 @@ function initializeExplore(sourceRows) {
     const stats = [...groups].map(([name, prices]) => ({ city: name, count: prices.length, median: middle(prices) }))
       .sort((a, b) => (b.median ?? -Infinity) - (a.median ?? -Infinity) || a.city.localeCompare(b.city));
     renderChart(stats, valid);
+    currentStats = stats;
+    currentValid = valid;
+    renderTable(stats, valid);
     for (const name of cities) {
       points.get(name).setAttribute('aria-pressed', String(name === city));
       cityButtons.get(name).setAttribute('aria-pressed', String(name === city));
@@ -186,6 +208,92 @@ function initializeExplore(sourceRows) {
       lastCity = city;
     }
     window.exploreResults = { count: sales.length, median: priceMedian, daysMedian, daysCount: days.length, cities: stats, valid };
+  }
+
+  function populateComparison() {
+    const kind = element('compare-kind').value;
+    const options = kind === 'city' ? cities : campuses;
+    const preferred = kind === 'city' ? ['Champaign, IL', 'Urbana, IL'] : ['University of Illinois Urbana-Champaign', 'University of Michigan'];
+    for (const [index, id] of ['compare-left', 'compare-right'].entries()) {
+      const select = element(id);
+      const previous = select.value;
+      select.replaceChildren();
+      addOptions(id, options);
+      select.value = options.includes(previous) ? previous : preferred[index];
+    }
+  }
+
+  function renderComparison() {
+    const kind = element('compare-kind').value;
+    const container = element('comparison-cards');
+    container.replaceChildren();
+    const comparisons = ['compare-left', 'compare-right'].map(id => {
+      const name = element(id).value;
+      const sales = rows.filter(row => row[kind] === name && row.price !== null && row.price >= 10000 && row.price <= 5000000);
+      return { name, count: sales.length, median: middle(sales.map(row => row.price)) };
+    });
+    for (const [index, item] of comparisons.entries()) {
+      const card = document.createElement('article');
+      card.className = 'comparison-card';
+      card.setAttribute('aria-label', `${index === 0 ? 'First' : 'Second'} market, ${item.name}`);
+      const heading = document.createElement('h3');
+      heading.textContent = item.name;
+      const list = document.createElement('dl');
+      for (const [label, value] of [['Median sale price', item.median === null ? 'No data' : money.format(item.median)], ['Number of sales', countFormat.format(item.count)]]) {
+        const term = document.createElement('dt');
+        term.textContent = label;
+        const description = document.createElement('dd');
+        description.textContent = value;
+        list.append(term, description);
+      }
+      card.append(heading, list);
+      container.append(card);
+    }
+    window.comparisonResults = { kind, markets: comparisons };
+  }
+
+  function renderTable(stats, valid) {
+    let [key, direction] = element('explore-sort').value.split('-');
+    if (!['city', 'median', 'count'].includes(key) || !['asc', 'desc'].includes(direction)) {
+      key = 'median'; direction = 'desc'; element('explore-sort').value = 'median-desc';
+    }
+    const sorted = [...stats].sort((a, b) => {
+      if (key === 'median' && (a.median === null || b.median === null)) {
+        if (a.median === b.median) return a.city.localeCompare(b.city);
+        return a.median === null ? 1 : -1;
+      }
+      const order = key === 'city' ? a.city.localeCompare(b.city) : a[key] - b[key];
+      return order === 0 ? a.city.localeCompare(b.city) : direction === 'asc' ? order : -order;
+    });
+    const body = element('explore-table-body');
+    body.replaceChildren();
+    for (const button of document.querySelectorAll('#explore-table [data-sort]')) {
+      const active = button.dataset.sort === key;
+      button.parentElement.setAttribute('aria-sort', active ? (direction === 'asc' ? 'ascending' : 'descending') : 'none');
+      button.querySelector('path').setAttribute('d', active ? (direction === 'asc' ? 'M4 9 L8 5 L12 9 M8 5 V13' : 'M4 7 L8 11 L12 7 M8 3 V11') : 'M4 6 L8 2 L12 6 M4 10 L8 14 L12 10');
+      const nextDirection = active && direction === 'asc' ? 'descending' : active ? 'ascending' : button.dataset.sort === 'city' ? 'ascending' : 'descending';
+      button.setAttribute('aria-label', `Sort by ${button.dataset.sort === 'median' ? 'median sale price' : button.dataset.sort === 'count' ? 'number of sales' : 'city'}, ${nextDirection}`);
+    }
+    if (!valid || !stats.some(item => item.count)) {
+      const row = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.colSpan = 3;
+      cell.textContent = valid ? 'No matching sales. Adjust the exploration filters.' : 'Enter valid filter ranges to see results.';
+      row.append(cell);
+      body.append(row);
+    } else for (const item of sorted) {
+      const row = document.createElement('tr');
+      row.dataset.city = item.city;
+      for (const value of [item.city, item.median === null ? 'No data' : money.format(item.median), countFormat.format(item.count)]) {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        row.append(cell);
+      }
+      body.append(row);
+    }
+    const label = key === 'median' ? 'median sale price' : key === 'count' ? 'number of sales' : 'city';
+    element('explore-sort-status').textContent = `Sorted by ${label}, ${direction === 'asc' ? 'ascending' : 'descending'}.`;
+    window.exploreSortResults = { key, direction, cities: sorted.map(item => item.city) };
   }
 
   function renderChart(stats, valid) {
@@ -306,11 +414,13 @@ function initializeExplore(sourceRows) {
     for (const id of sharedIds) {
       const input = element(id);
       const value = parameters.has(id) ? parameters.get(id) : defaults[id];
-      input.value = input.tagName !== 'SELECT' || [...input.options].some(option => option.value === value) ? value : defaults[id];
+      input.value = input.tagName !== 'SELECT' || [...input.options].some(option => option.value === value) ? value : [...input.options].some(option => option.value === defaults[id]) ? defaults[id] : input.value;
+      if (id === 'compare-kind') populateComparison();
     }
     reconcileCity();
     synchronizeSliders();
     render();
+    renderComparison();
     for (const id of questionIds) {
       const input = element(id);
       input.dispatchEvent(new Event(input.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
