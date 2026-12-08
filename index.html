@@ -3,7 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>College Town Housing Market Dashboard</title>
+  <title>College-Town Home Sales | Prices and Outliers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" href="data:,">
   <style>
     :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #193241; background: #eef2f4; }
@@ -28,7 +31,19 @@
     .row { display: grid; grid-template-columns: minmax(9rem, 12rem) minmax(3rem, 1fr) minmax(6.6rem, 7.5rem); align-items: center; gap: .9rem; }
     .city { overflow: hidden; color: #354c5a; font-size: .86rem; text-overflow: ellipsis; white-space: nowrap; }
     .track { height: .85rem; overflow: hidden; background: #edf1f3; border-radius: 99px; }
-    .bar { display: block; width: var(--width); height: 100%; min-width: 2px; background: linear-gradient(90deg, #226d78, #55a5a0); border-radius: inherit; }
+    .bar { display: block; width: var(--width); height: 100%; min-width: 2px; background: #9aafb4; border-radius: inherit; }
+    .winner .bar { background: #b75434; }
+    .answer { line-height: 1.7; color: #314858; }
+    .q2-bars { display: grid; gap: 3px; }
+    .q2-bars .track { height: .5rem; }
+    .q2-bars .mean { background: #226d78; }
+    .winner .q2-bars .mean { background: #b75434; }
+    .winner .q2-bars .median { background: #9aafb4; }
+    .chart { margin-top: 1rem; }
+    .legend { line-height: 1.6; font-size: .8rem; color: #546c76; }
+    .q2-value { font-size: .72rem; text-align: right; font-variant-numeric: tabular-nums; }
+    a { color: #226d78; }
+    a:focus-visible { outline: 3px solid #b75434; outline-offset: 4px; }
     .price { color: #263e4d; font-size: .86rem; font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -55,6 +70,11 @@
       .city, .price { font-size: .78rem; }
       th, td { padding: .65rem .35rem; font-size: .78rem; }
       th:first-child, td:first-child { width: 2.2rem; }
+      .table-wrap { overflow: visible; }
+      table { table-layout: fixed; }
+      th:first-child, td:first-child { display: none; }
+      th:nth-last-child(-n+2), td:nth-last-child(-n+2) { white-space: normal; overflow-wrap: anywhere; }
+      th:nth-child(2), td:nth-child(2) { width: 39%; }
     }
   </style>
 </head>
@@ -63,15 +83,18 @@
     <header class="hero">
       <div class="hero-content">
         <p class="eyebrow">College-town home sales</p>
-        <h1>What homes sold for in each city</h1>
-        <p class="intro">Compare typical sale prices across the towns in the dataset. Cities are ranked by median sale price, highest to lowest.</p>
+        <h1>What makes a college-town market?</h1>
+        <p class="intro">Explore typical home prices and the influence of unusually large sales across 18 cities and towns.</p>
+        <p><a href="#q1" style="color:white">Q1 · Typical prices</a> &nbsp; <a href="#q2" style="color:white">Q2 · Means and medians</a></p>
       </div>
     </header>
     <div class="content">
       <div class="summary" aria-live="polite"><span><strong id="city-count">—</strong> cities</span><span><strong id="sale-count">—</strong> qualifying sales</span></div>
-      <div class="rule"><strong>Price rule:</strong><span>Sales under $10,000 are excluded. Each median is calculated from the remaining sale prices.</span></div>
-    <section class="panel" aria-labelledby="chart-title">
-      <div class="panel-head"><h2 id="chart-title">Median sale price comparison</h2><p class="hint">Ranked highest to lowest · US dollars</p></div>
+      <div class="rule"><strong>Price scope</strong><span>Q1 includes prices from $10,000 to $5,000,000, inclusive. Q2 uses all rows. Cities include their state.</span></div>
+    <section class="panel" id="q1" aria-labelledby="chart-title">
+      <div class="panel-head"><h2 id="chart-title">Q1. Which city has the highest median sale price?</h2></div>
+      <p class="answer" id="q1-answer">Calculating the median for each city…</p>
+      <h3>Median sale price by city</h3><p class="hint">City, state · Bar length shows sale price in US dollars from zero · Highest median highlighted</p>
       <div class="chart" id="chart" aria-label="Horizontal bar chart of median sale prices"></div>
       <p class="status" id="chart-status" role="status">Loading sales data…</p>
     </section>
@@ -85,11 +108,20 @@
       </div>
       <p class="status" id="table-status" role="status">The table will populate from the CSV data.</p>
     </section>
+    <section class="panel" id="q2" aria-labelledby="q2-title">
+      <h2 id="q2-title">Q2. Where is the mean furthest above the median?</h2>
+      <p class="answer" id="q2-answer">Calculating means and medians…</p>
+      <p class="answer" id="q2-explanation"></p>
+      <h3>Mean and median sale price by city</h3>
+      <p class="legend">City, state · Bar lengths show US dollars from zero · Upper gray bar = median · Lower teal bar = mean · Largest percentage gap highlighted in rust</p>
+      <div class="chart" id="q2-chart" aria-label="Paired horizontal bars of mean and median sale price"></div>
+    </section>
     </div>
   </main>
-  <footer>Source: College-town home sales dataset, version 1.0 (2026), collected March 2026. Values shown are as reported by the source. Medians use sales of $10,000 or more and are rounded to the nearest whole US dollar.</footer>
+  <footer>Source: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026. Values are as reported by the source. Prices are shown in whole US dollars. Q1 uses $10,000–$5,000,000 inclusive. Q2 uses all rows and calculates the gap as 100 × (mean − median) / median. Blank prices are excluded rather than treated as zero. These answers use the full dataset under each question’s rules.</footer>
   <script>
     const cutoff = 10000;
+    const ceiling = 5000000;
     const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
     function parseCSV(text) {
@@ -133,11 +165,16 @@
         const cityIndex = headers.indexOf("city"), stateIndex = headers.indexOf("state"), priceIndex = headers.indexOf("sale_price");
         if ([cityIndex, stateIndex, priceIndex].some(index => index < 0)) throw new Error("The CSV is missing a required column.");
         const groups = new Map();
+        const allGroups = new Map();
         let qualifyingSales = 0;
         for (const row of rows) {
+          if (!row[priceIndex]?.trim()) continue;
           const price = Number(row[priceIndex]);
-          if (!Number.isFinite(price) || price < cutoff) continue;
+          if (!Number.isFinite(price)) continue;
           const city = row[cityIndex], state = row[stateIndex], key = `${city}\u0000${state}`;
+          if (!allGroups.has(key)) allGroups.set(key, { city, state, prices: [] });
+          allGroups.get(key).prices.push(price);
+          if (price < cutoff || price > ceiling) continue;
           if (!groups.has(key)) groups.set(key, { city, state, prices: [] });
           groups.get(key).prices.push(price);
           qualifyingSales++;
@@ -148,9 +185,11 @@
         document.getElementById("city-count").textContent = cities.length;
         document.getElementById("sale-count").textContent = qualifyingSales.toLocaleString("en-US");
         const maximum = cities[0].value;
+        const winners = cities.filter(item => item.value === maximum);
+        document.getElementById("q1-answer").textContent = `${winners.map(item => `${item.city}, ${item.state}`).join(" and ")} ${winners.length === 1 ? "has" : "have"} the highest median sale price at ${money.format(maximum)}. All 18 cities are shown below, using ${qualifyingSales.toLocaleString("en-US")} sales within the price scope.`;
         for (const item of cities) {
           const line = document.createElement("div");
-          line.className = "row";
+          line.className = item.value === maximum ? "row winner" : "row";
           const label = document.createElement("span");
           label.className = "city";
           label.textContent = `${item.city}, ${item.state}`;
@@ -174,11 +213,56 @@
         }
         document.getElementById("chart-status").textContent = `${cities.length} cities and towns shown.`;
         document.getElementById("table-status").textContent = "";
+        renderMeanComparison(allGroups);
       } catch (error) {
         document.getElementById("chart-status").textContent = error.message;
         document.getElementById("chart-status").classList.add("error");
         document.getElementById("table-status").textContent = "Check that the site is served from the repository root and the CSV is available.";
         document.getElementById("table-status").classList.add("error");
+        document.getElementById("q1-answer").textContent = "The sales data could not be loaded. Please refresh to try again.";
+        document.getElementById("q2-answer").textContent = "The sales data could not be loaded. Please refresh to try again.";
+      }
+    }
+
+    function renderMeanComparison(groups) {
+      const stats = [...groups.values()].map(group => {
+        const middle = median(group.prices);
+        const average = group.prices.reduce((sum, price) => sum + price, 0) / group.prices.length;
+        return { ...group, median: middle, mean: average, gap: (average - middle) / middle * 100 };
+      }).sort((a, b) => b.gap - a.gap || a.city.localeCompare(b.city));
+      const winners = stats.filter(item => Math.abs(item.gap - stats[0].gap) < 1e-10);
+      document.getElementById("q2-answer").textContent = winners.map(item => `${item.city}, ${item.state} has the largest percentage gap. Its mean is ${money.format(item.mean)} and its median is ${money.format(item.median)}, so the mean is ${item.gap.toFixed(1)}% above the median, using all ${item.prices.length.toLocaleString("en-US")} sales.`).join(" ");
+      document.getElementById("q2-explanation").textContent = winners.map(item => {
+        const largest = item.prices[item.prices.length - 1];
+        const withoutLargest = item.prices.slice(0, -1);
+        const adjustedMean = withoutLargest.reduce((sum, price) => sum + price, 0) / withoutLargest.length;
+        const adjustedMedian = median(withoutLargest);
+        return `${item.city} includes ${item.prices.filter(price => price > ceiling).length} sales above $5,000,000, including a largest sale of ${money.format(largest)}, which pulls up the mean. Removing just that largest sale would lower the mean to ${money.format(adjustedMean)} and the mean–median gap to ${((adjustedMean - adjustedMedian) / adjustedMedian * 100).toFixed(1)}%.`;
+      }).join(" ");
+      const maximum = Math.max(...stats.flatMap(item => [item.mean, item.median]));
+      const chart = document.getElementById("q2-chart");
+      for (const item of stats) {
+        const line = document.createElement("div");
+        line.className = winners.includes(item) ? "row winner" : "row";
+        const label = cell("span", `${item.city}, ${item.state}`);
+        label.className = "city";
+        label.title = label.textContent;
+        const bars = document.createElement("div");
+        bars.className = "q2-bars";
+        for (const metric of ["median", "mean"]) {
+          const track = document.createElement("span");
+          track.className = "track";
+          track.setAttribute("aria-hidden", "true");
+          const bar = document.createElement("span");
+          bar.className = `bar ${metric}`;
+          bar.style.setProperty("--width", `${item[metric] / maximum * 100}%`);
+          track.append(bar);
+          bars.append(track);
+        }
+        const values = cell("span", `Median ${money.format(item.median)} · Mean ${money.format(item.mean)} · Gap ${item.gap.toFixed(1)}%`);
+        values.className = "q2-value";
+        line.append(label, bars, values);
+        chart.append(line);
       }
     }
 

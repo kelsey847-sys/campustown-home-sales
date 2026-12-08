@@ -33,3 +33,10 @@ Do not modify the original files in the data/ folder. Keep the implementation si
 - **Asked:** "can you make the site look a bit more profressional or will that mess stuff up:"
 - **Agent produced:** A CSV-driven dashboard with a horizontal price chart, table, $10,000 sale-price cutoff, rounded whole-dollar prices, and a responsive visual redesign. The first draft used the data sheet's $1,000 cutoff; the assignment prompt specified $10,000, so the calculation was updated to match.
 - **Checked or changed:** Confirmed the project instructions and data sheet were read, and the five original data files remain unchanged. The earlier dashboard commit went directly to `main` instead of through a pull request; this style and log update is being submitted as a pull request for review.
+
+## 2026-12-08: Part 2 round 1 — Q1 and Q2
+
+- **Asked:** "yes, please stop when i need to make pull requests and merges and tell me what part of the assingment we're at in between steps"
+- **Agent produced:** Codex desktop added labeled Q1 and Q2 sections with data-driven written answers and charts. Q1 uses $10,000–$5,000,000 inclusive. Q2 uses all rows and explains the largest mean–median gap. Preserved the dataset and existing static hosting setup.
+- **Checked or changed:** Independent Python CSV/statistics calculations confirmed 35,442 rows, 35,371 scoped sales, Davis at $889,000 for Q1, and Athens at a 32.8% mean–median gap for Q2. Headless Chrome checked rendering at 1280, 768, and 390 pixels with no JavaScript errors or page overflow. Screenshot review caught a mobile table requiring horizontal scrolling, which was corrected before committing. The initial Edge test browser failed to launch, so the successful browser checks used Chrome.
+- **Workflow:** Changes prepared on part2-round1-q1-q2 for the student to create and merge the pull request. This is the first working analysis round. The three required design improvement rounds are still to come.
