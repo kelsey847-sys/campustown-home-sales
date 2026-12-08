@@ -66,6 +66,26 @@
     .detail-card h4 { margin: 0 0 .5rem; }
     .detail-card dl { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; font-size: .8rem; margin: 0; }
     .detail-card dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1rem; padding: 1rem; margin: 1.2rem 0; background: #f0f4f5; border-radius: 8px; }
+    .control { display: flex; flex-direction: column; gap: .45rem; font-size: .82rem; font-weight: 600; min-width: 0; }
+    .control input, .control select { width: 100%; min-width: 0; min-height: 2.7rem; padding: .6rem .7rem; font: inherit; color: #193241; background: white; border: 1px solid #9aafb4; border-radius: 5px; }
+    .control input:hover, .control select:hover { border-color: #226d78; }
+    .control input:focus-visible, .control select:focus-visible { outline: 3px solid #b75434; outline-offset: 2px; }
+    .control input[aria-invalid="true"] { border-color: #a33a28; }
+    .interactive-chart .city { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+    .interactive-chart .price { white-space: normal; line-height: 1.6; }
+    .interactive-chart .price small { display: block; font-size: .72rem; font-weight: 400; color: #60737e; }
+    .interactive-chart .row { padding: .25rem 0; }
+    .empty { padding: 1rem; background: #fff9ed; color: #695735; border-radius: 5px; line-height: 1.6; }
+    .column-chart { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: .3rem; height: 16rem; margin-top: 1.5rem; }
+    .column { display: grid; grid-template-rows: 1fr 2rem; min-width: 0; text-align: center; }
+    .column-track { position: relative; display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid #9aafb4; padding-top: 1.5rem; }
+    .column-bar { width: 75%; height: var(--height); background: #9aafb4; border-radius: 3px 3px 0 0; position: relative; min-height: 1px; }
+    .column.winner .column-bar { background: #b75434; }
+    .column-count { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-size: .65rem; padding-bottom: .25rem; font-variant-numeric: tabular-nums; }
+    .column-label { font-size: .7rem; padding-top: .5rem; }
+    .distribution { margin-top: 1rem; }
+    .distribution .column-chart { gap: .15rem; }
     .price { color: #263e4d; font-size: .86rem; font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -110,7 +130,7 @@
         <p class="eyebrow">College-town home sales</p>
         <h1>What makes a college-town market?</h1>
         <p class="intro">Explore typical home prices and the influence of unusually large sales across 18 cities and towns.</p>
-        <nav aria-label="Questions"><a href="#q1">Q1 · Prices</a><a href="#q2">Q2 · Outliers</a><a href="#q3">Q3 · Rankings</a><a href="#q4">Q4 · Annual change</a><a href="#q5">Q5 · Market speed</a><a href="#q6">Q6 · Property taxes</a></nav>
+        <nav aria-label="Questions"><a href="#q1">Q1 · Prices</a><a href="#q2">Q2 · Outliers</a><a href="#q3">Q3 · Rankings</a><a href="#q4">Q4 · Annual change</a><a href="#q5">Q5 · Market speed</a><a href="#q6">Q6 · Property taxes</a><a href="#q7">Q7 · Bedrooms</a><a href="#q8">Q8 · Price ranges</a><a href="#q9">Q9 · Monthly sales</a><a href="#q10">Q10 · Campus distance</a></nav>
       </div>
     </header>
     <div class="content">
@@ -173,16 +193,62 @@
       <div id="q6-chart" class="tax-chart"></div>
       <details><summary>View tax totals, price totals, and eligible sale counts</summary><div id="q6-table"></div></details>
     </section>
+    <section class="panel" id="q7" aria-labelledby="q7-title">
+      <h2 id="q7-title">Q7. Which city has the lowest median price for an exact bedroom count?</h2>
+      <div class="controls"><label class="control" for="q7-beds">Bedrooms, exactly<select id="q7-beds" disabled><option>Loading…</option></select></label></div>
+      <p class="answer" id="q7-answer" aria-live="polite">Loading bedroom comparisons…</p>
+      <h3>Median sale price by city for the selected bedroom count</h3>
+      <p class="hint">City, state · Bar length shows median price in US dollars from zero · Lowest median highlighted · Prices $10,000–$5,000,000 inclusive</p>
+      <div class="chart interactive-chart" id="q7-chart"></div>
+    </section>
+    <section class="panel" id="q8" aria-labelledby="q8-title">
+      <h2 id="q8-title">Q8. Which city has the shortest median days on market within a price range?</h2>
+      <div class="controls">
+        <label class="control" for="q8-min">Minimum price, USD<input id="q8-min" type="number" min="0" step="any" value="250000" disabled></label>
+        <label class="control" for="q8-max">Maximum price, USD<input id="q8-max" type="number" min="0" step="any" value="450000" disabled></label>
+      </div>
+      <p class="hint">Type any amounts. Endpoints are included. The $10,000–$5,000,000 scope still applies.</p>
+      <p class="answer" id="q8-answer" aria-live="polite">Loading market-speed comparisons…</p>
+      <h3>Median days on market by city within the selected price range</h3>
+      <p class="hint">City, state · Dot position shows days from listing to contract, starting at zero · Shortest median highlighted · Counts require both dates</p>
+      <div class="chart interactive-chart" id="q8-chart"></div>
+    </section>
+    <section class="panel" id="q9" aria-labelledby="q9-title">
+      <h2 id="q9-title">Q9. How many sales were recorded each month for a city and year?</h2>
+      <div class="controls">
+        <label class="control" for="q9-city">City<select id="q9-city" disabled><option>Loading…</option></select></label>
+        <label class="control" for="q9-year">Sale year<select id="q9-year" disabled><option>Loading…</option></select></label>
+      </div>
+      <p class="answer" id="q9-answer" aria-live="polite">Loading monthly sales…</p>
+      <h3>Recorded sales by month</h3>
+      <p class="hint">Horizontal axis = month · Vertical height = number of sales from zero · All prices included · Busiest month or months highlighted</p>
+      <div id="q9-chart"></div>
+    </section>
+    <section class="panel" id="q10" aria-labelledby="q10-title">
+      <h2 id="q10-title">Q10. How far from campus are homes within your budget and bedroom needs?</h2>
+      <div class="controls">
+        <label class="control" for="q10-campus">Campus area<select id="q10-campus" disabled><option>Loading…</option></select></label>
+        <label class="control" for="q10-budget">Maximum budget, USD<input id="q10-budget" type="number" min="0" step="any" value="300000" disabled></label>
+        <label class="control" for="q10-beds">Minimum bedrooms<input id="q10-beds" type="number" min="0" step="1" value="3" disabled></label>
+      </div>
+      <p class="hint">Budget and minimum bedrooms are inclusive. The $10,000–$5,000,000 price scope still applies.</p>
+      <p class="answer" id="q10-answer" aria-live="polite">Loading campus distances…</p>
+      <h3>Distance to campus for matching sales</h3>
+      <p class="hint">Horizontal axis = straight-line distance in one-mile intervals · Vertical height = number of sales from zero · Each label is an interval’s lower bound</p>
+      <div id="q10-chart" class="distribution"></div>
+    </section>
     <section class="panel" aria-labelledby="methods-title">
       <h2 id="methods-title">Data and methods</h2>
       <p class="answer">Valid prices are $10,000–$5,000,000 inclusive. Cities combine city and state. Campus areas use the university field. Q2 uses all prices, as does Q3’s unrestricted ranking. Q4 uses the sale date’s calendar year and compares medians. Q5 uses contract date minus list date in whole days, with both dates required. Blank dates are excluded from this calculation, and a same-day contract counts as zero days.</p>
       <p class="answer">Q6 divides summed annual taxes by summed sale prices for the same eligible sales. Eligible sales have a valid price, annual tax greater than zero, and annual tax strictly below 10% of the sale price. Missing values are excluded only from calculations requiring them. Sales retain their listing IDs, including sales sharing an address. Ties receive equal ranks using competition ranking. All calculations use full precision before display rounding.</p>
-      <p class="answer">These questions use bar, slope, and dot charts. <a href="docs/data_description_sheet.md">Read the dataset description</a> or <a href="data/college_town_home_sales.csv">download the original CSV</a>.</p>
+      <p class="answer">Q7 matches the exact bedroom count. Q8 applies the selected inclusive price range and requires both dates. Q9 uses all prices, groups by sale date, and includes zero-sale months. Q10 matches the selected campus, maximum budget, and minimum bedrooms. Its median distance uses reported miles to campus, a straight-line measure. Q7–Q10 have independent controls that leave Q1–Q6 fixed. Empty selections display a message rather than a zero median.</p>
+      <p class="answer">These questions use bar, slope, dot, column, and histogram charts. <a href="docs/data_description_sheet.md">Read the dataset description</a> or <a href="data/college_town_home_sales.csv">download the original CSV</a>.</p>
     </section>
     </div>
   </main>
   <footer>Source: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026. Values are as reported by the source. Prices are shown in whole US dollars. Q1 uses $10,000–$5,000,000 inclusive. Q2 uses all rows and calculates the gap as 100 × (mean − median) / median. Blank prices are excluded rather than treated as zero. These answers use the full dataset under each question’s rules.</footer>
   <script src="analysis.js"></script>
+  <script src="interactive.js"></script>
   <script>
     const cutoff = 10000;
     const ceiling = 5000000;
@@ -278,7 +344,9 @@
         document.getElementById("chart-status").textContent = `${cities.length} cities and towns shown.`;
         document.getElementById("table-status").textContent = "";
         renderMeanComparison(allGroups);
-        renderAdditionalQuestions(rows.map(row => Object.fromEntries(headers.map((header, index) => [header, row[index] ?? ""]))));
+        const sales = rows.map(row => Object.fromEntries(headers.map((header, index) => [header, row[index] ?? ""])));
+        renderAdditionalQuestions(sales);
+        initializeInteractiveQuestions(sales);
       } catch (error) {
         document.getElementById("chart-status").textContent = error.message;
         document.getElementById("chart-status").classList.add("error");
@@ -286,7 +354,7 @@
         document.getElementById("table-status").classList.add("error");
         document.getElementById("q1-answer").textContent = "The sales data could not be loaded. Please refresh to try again.";
         document.getElementById("q2-answer").textContent = "The sales data could not be loaded. Please refresh to try again.";
-        for (const question of [3, 4, 5, 6]) document.getElementById(`q${question}-answer`).textContent = "The analysis could not be loaded. Please refresh to try again.";
+        for (const question of [3, 4, 5, 6, 7, 8, 9, 10]) document.getElementById(`q${question}-answer`).textContent = "The analysis could not be loaded. Please refresh to try again.";
       }
     }
 
