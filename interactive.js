@@ -175,7 +175,7 @@ function initializeInteractiveQuestions(sourceRows) {
         if (field === 'price') mark.style.setProperty('--width', `${item.median / maximum * 100}%`);
         else {
           mark.style.left = `${item.median / maximum * 90}%`;
-          if (item.median === lowest) mark.style.background = '#b75434';
+          if (item.median === lowest) mark.style.background = 'var(--accent)';
         }
         track.append(mark);
       }

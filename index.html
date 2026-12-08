@@ -3,132 +3,138 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    try {
+      const savedTheme = localStorage.getItem('home-sales-theme');
+      document.documentElement.dataset.theme = savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    } catch { document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+  </script>
   <title>College-Town Home Sales | Prices and Outliers</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" href="data:,">
   <style>
-    :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #193241; background: #eef2f4; }
+    :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink); background: var(--canvas); }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     body { margin: 0; padding: 2.25rem 1.1rem; }
-    main { max-width: 70rem; margin: auto; overflow: hidden; background: #f7f9fa; border: 1px solid #d6dfe4; border-radius: 12px; box-shadow: 0 16px 44px #15324412; }
+    main { max-width: 70rem; margin: auto; overflow: hidden; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 16px 44px #15324412; }
     .hero { padding: 3rem clamp(1.5rem, 8vw, 6rem); color: white; background: #203b4a; }
     .hero-content { max-width: 44rem; }
     .eyebrow { margin: 0 0 .85rem; color: #b2d7d2; font-size: .72rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
     h1 { margin: 0; max-width: 13ch; font-size: clamp(2.35rem, 5vw, 3.7rem); letter-spacing: -.045em; line-height: 1.02; }
     .intro { margin: 1rem 0 0; max-width: 38rem; color: #d3e0e5; font-size: 1rem; line-height: 1.6; }
     .content { max-width: 58rem; margin: 0 auto; padding: 1.65rem 1.5rem 2rem; }
-    .summary { display: flex; align-items: baseline; gap: 1.4rem; margin-bottom: 1rem; color: #6a7c87; font-size: .88rem; }
-    .summary strong { margin-right: .3rem; color: #233c4c; font-size: 1.02rem; }
-    .rule { display: flex; gap: .45rem; padding: .75rem .9rem; margin-bottom: 1.1rem; border-left: 3px solid #d39237; border-radius: 3px; background: #fff9ed; color: #695735; font-size: .88rem; line-height: 1.5; }
-    .rule strong { color: #463b26; white-space: nowrap; }
-    .panel { margin: 1rem 0; padding: 1.15rem 1.2rem; background: #fff; border: 1px solid #e0e7eb; border-radius: 10px; box-shadow: 0 4px 15px #183b4e08; }
+    .summary { display: flex; align-items: baseline; gap: 1.4rem; margin-bottom: 1rem; color: var(--muted); font-size: .88rem; }
+    .summary strong { margin-right: .3rem; color: var(--ink); font-size: 1.02rem; }
+    .rule { display: flex; gap: .45rem; padding: .75rem .9rem; margin-bottom: 1.1rem; border-left: 3px solid #d39237; border-radius: 3px; background: var(--warning-bg); color: var(--warning-ink); font-size: .88rem; line-height: 1.5; }
+    .rule strong { color: var(--warning-ink); white-space: nowrap; }
+    .panel { margin: 1rem 0; padding: 1.15rem 1.2rem; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 4px 15px #183b4e08; }
     .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1rem; }
-    h2 { margin: 0; color: #253d4c; font-size: 1.08rem; }
-    .hint { margin: 0; color: #73838e; font-size: .8rem; }
+    h2 { margin: 0; color: var(--ink); font-size: 1.08rem; }
+    .hint { margin: 0; color: var(--muted); font-size: .8rem; }
     .chart { display: grid; gap: .68rem; }
     .row { display: grid; grid-template-columns: minmax(9rem, 12rem) minmax(3rem, 1fr) minmax(6.6rem, 7.5rem); align-items: center; gap: .9rem; }
-    .city { overflow: hidden; color: #354c5a; font-size: .86rem; text-overflow: ellipsis; white-space: nowrap; }
-    .track { height: .85rem; overflow: hidden; background: #edf1f3; border-radius: 99px; }
-    .bar { display: block; width: var(--width); height: 100%; min-width: 2px; background: #9aafb4; border-radius: inherit; }
-    .winner .bar { background: #b75434; }
-    .answer { line-height: 1.7; color: #314858; }
+    .city { overflow: hidden; color: var(--ink); font-size: .86rem; text-overflow: ellipsis; white-space: nowrap; }
+    .track { height: .85rem; overflow: hidden; background: var(--track); border-radius: 99px; }
+    .bar { display: block; width: var(--width); height: 100%; min-width: 2px; background: var(--bar); border-radius: inherit; }
+    .winner .bar { background: var(--accent); }
+    .answer { line-height: 1.7; color: var(--ink); }
     .q2-bars { display: grid; gap: 3px; }
     .q2-bars .track { height: .5rem; }
-    .q2-bars .mean { background: #226d78; }
-    .winner .q2-bars .mean { background: #b75434; }
-    .winner .q2-bars .median { background: #9aafb4; }
+    .q2-bars .mean { background: var(--teal); }
+    .winner .q2-bars .mean { background: var(--accent); }
+    .winner .q2-bars .median { background: var(--bar); }
     .chart { margin-top: 1rem; }
-    .legend { line-height: 1.6; font-size: .8rem; color: #546c76; }
+    .legend { line-height: 1.6; font-size: .8rem; color: var(--muted); }
     .q2-value { font-size: .72rem; text-align: right; font-variant-numeric: tabular-nums; }
-    a { color: #226d78; }
-    a:focus-visible { outline: 3px solid #b75434; outline-offset: 4px; }
+    a { color: var(--teal); }
+    a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
     nav { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; margin-top: 1.5rem; }
     nav a { color: white; font-size: .85rem; }
     section { scroll-margin-top: 1rem; }
-    summary { cursor: pointer; padding: .8rem 0; color: #226d78; font-weight: 600; }
-    summary:focus-visible { outline: 3px solid #b75434; outline-offset: 2px; }
+    summary { cursor: pointer; padding: .8rem 0; color: var(--teal); font-weight: 600; }
+    summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     details { margin-top: 1rem; }
     .svg-chart svg { display: block; width: 100%; height: auto; margin-top: 1rem; }
-    .metric-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 4.7rem; gap: .8rem; align-items: center; padding: .55rem 0; border-bottom: 1px solid #edf1f3; }
+    .metric-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 4.7rem; gap: .8rem; align-items: center; padding: .55rem 0; border-bottom: 1px solid var(--track); }
     .metric-label { font-size: .8rem; overflow-wrap: anywhere; }
     .metric-value { font-size: .83rem; text-align: right; font-variant-numeric: tabular-nums; }
-    .metric-axis { font-size: .73rem; display: flex; justify-content: space-between; color: #60737e; }
-    .plot-track { position: relative; height: 1.2rem; background: #eef2f4; border-radius: 3px; }
-    .plot-track .fill { position: absolute; height: 100%; background: #9aafb4; border-radius: 3px; }
-    .plot-track .baseline { position: absolute; width: 1px; height: 100%; background: #647c86; }
-    .dot { position: absolute; width: .7rem; height: .7rem; border-radius: 50%; top: .25rem; background: #617f87; transform: translateX(-50%); }
-    .metric-row.high .fill, .metric-row.high .dot { background: #b75434; }
-    .metric-row.low .fill, .metric-row.low .dot { background: #327cba; }
+    .metric-axis { font-size: .73rem; display: flex; justify-content: space-between; color: var(--muted); }
+    .plot-track { position: relative; height: 1.2rem; background: var(--canvas); border-radius: 3px; }
+    .plot-track .fill { position: absolute; height: 100%; background: var(--bar); border-radius: 3px; }
+    .plot-track .baseline { position: absolute; width: 1px; height: 100%; background: var(--muted); }
+    .dot { position: absolute; width: .7rem; height: .7rem; border-radius: 50%; top: .25rem; background: var(--bar); transform: translateX(-50%); }
+    .metric-row.high .fill, .metric-row.high .dot { background: var(--accent); }
+    .metric-row.low .fill, .metric-row.low .dot { background: var(--blue); }
     .detail-grid { display: grid; gap: .7rem; }
-    .detail-card { padding: .8rem; background: #f0f4f5; border-radius: 5px; }
+    .detail-card { padding: .8rem; background: var(--soft); border-radius: 5px; }
     .detail-card h4 { margin: 0 0 .5rem; }
     .detail-card dl { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; font-size: .8rem; margin: 0; }
     .detail-card dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
-    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1rem; padding: 1rem; margin: 1.2rem 0; background: #f0f4f5; border-radius: 8px; }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1rem; padding: 1rem; margin: 1.2rem 0; background: var(--soft); border-radius: 8px; }
     .control { display: flex; flex-direction: column; gap: .45rem; font-size: .82rem; font-weight: 600; min-width: 0; }
-    .control input, .control select { width: 100%; min-width: 0; min-height: 2.7rem; padding: .6rem .7rem; font: inherit; color: #193241; background: white; border: 1px solid #9aafb4; border-radius: 5px; }
-    .control input:hover, .control select:hover { border-color: #226d78; }
-    .control input:focus-visible, .control select:focus-visible { outline: 3px solid #b75434; outline-offset: 2px; }
-    .control input[aria-invalid="true"] { border-color: #a33a28; }
+    .control input, .control select { width: 100%; min-width: 0; min-height: 2.7rem; padding: .6rem .7rem; font: inherit; color: var(--ink); background: white; border: 1px solid var(--bar); border-radius: 5px; }
+    .control input:hover, .control select:hover { border-color: var(--teal); }
+    .control input:focus-visible, .control select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .control input[aria-invalid="true"] { border-color: var(--error); }
     .interactive-chart .city { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
     .interactive-chart .price { white-space: normal; line-height: 1.6; }
-    .interactive-chart .price small { display: block; font-size: .72rem; font-weight: 400; color: #60737e; }
+    .interactive-chart .price small { display: block; font-size: .72rem; font-weight: 400; color: var(--muted); }
     .interactive-chart .row { padding: .25rem 0; }
-    .empty { padding: 1rem; background: #fff9ed; color: #695735; border-radius: 5px; line-height: 1.6; }
+    .empty { padding: 1rem; background: var(--warning-bg); color: var(--warning-ink); border-radius: 5px; line-height: 1.6; }
     .column-chart { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: .3rem; height: 16rem; margin-top: 1.5rem; }
     .column { display: grid; grid-template-rows: 1fr 2rem; min-width: 0; text-align: center; }
-    .column-track { position: relative; display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid #9aafb4; padding-top: 1.5rem; }
-    .column-bar { width: 75%; height: var(--height); background: #9aafb4; border-radius: 3px 3px 0 0; position: relative; min-height: 1px; }
-    .column.winner .column-bar { background: #b75434; }
+    .column-track { position: relative; display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid var(--bar); padding-top: 1.5rem; }
+    .column-bar { width: 75%; height: var(--height); background: var(--bar); border-radius: 3px 3px 0 0; position: relative; min-height: 1px; }
+    .column.winner .column-bar { background: var(--accent); }
     .column-count { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-size: .65rem; padding-bottom: .25rem; font-variant-numeric: tabular-nums; }
     .column-label { font-size: .7rem; padding-top: .5rem; }
     .distribution { margin-top: 1rem; }
     .distribution .column-chart { gap: .15rem; }
     button { font: inherit; cursor: pointer; }
-    .button { padding: .65rem .9rem; color: #193241; background: white; border: 1px solid #9aafb4; border-radius: 5px; font-size: .82rem; font-weight: 600; }
-    .button:hover { background: #e4efec; border-color: #226d78; }
-    button:focus-visible { outline: 3px solid #b75434; outline-offset: 3px; }
+    .button { padding: .65rem .9rem; color: var(--ink); background: white; border: 1px solid var(--bar); border-radius: 5px; font-size: .82rem; font-weight: 600; }
+    .button:hover { background: var(--hover); border-color: var(--teal); }
+    button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
     .explore-actions, .map-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
     .explore-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin: 1.2rem 0; }
-    .stat-card { padding: 1rem; background: #f0f4f5; border-radius: 8px; min-width: 0; }
-    .stat-card dt { font-size: .78rem; color: #60737e; }
+    .stat-card { padding: 1rem; background: var(--soft); border-radius: 8px; min-width: 0; }
+    .stat-card dt { font-size: .78rem; color: var(--muted); }
     .stat-card dd { margin: .5rem 0 0; font-weight: 700; font-size: clamp(1rem, 2.5vw, 1.5rem); overflow-wrap: anywhere; }
-    .stat-card small { display: block; color: #60737e; font-size: .72rem; font-weight: 400; margin-top: .5rem; }
-    .range-control { grid-column: 1 / -1; border: 1px solid #cfdddf; padding: 1rem; border-radius: 5px; min-width: 0; }
+    .stat-card small { display: block; color: var(--muted); font-size: .72rem; font-weight: 400; margin-top: .5rem; }
+    .range-control { grid-column: 1 / -1; border: 1px solid var(--border); padding: 1rem; border-radius: 5px; min-width: 0; }
     .range-control legend { font-size: .82rem; font-weight: 600; padding: 0 .4rem; }
     .distance-slider { position: relative; height: 2.3rem; margin: .5rem 0 1rem; }
-    .distance-slider::before { content: ''; position: absolute; top: .95rem; height: .4rem; left: 0; right: 0; border-radius: 5px; background: linear-gradient(to right, #cfdddf var(--start), #226d78 var(--start), #226d78 var(--end), #cfdddf var(--end)); }
+    .distance-slider::before { content: ''; position: absolute; top: .95rem; height: .4rem; left: 0; right: 0; border-radius: 5px; background: linear-gradient(to right, var(--border) var(--start), var(--teal) var(--start), var(--teal) var(--end), var(--border) var(--end)); }
     .distance-slider input { appearance: none; position: absolute; top: 0; left: 0; width: 100%; height: 2.3rem; background: transparent; pointer-events: none; margin: 0; border: 0; }
-    .distance-slider input::-webkit-slider-thumb { appearance: none; width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 3px solid #226d78; background: white; pointer-events: auto; cursor: grab; }
-    .distance-slider input::-moz-range-thumb { width: .8rem; height: .8rem; border-radius: 50%; border: 3px solid #226d78; background: white; pointer-events: auto; cursor: grab; }
-    .distance-slider input:focus-visible { outline: 2px solid #b75434; outline-offset: 2px; }
+    .distance-slider input::-webkit-slider-thumb { appearance: none; width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 3px solid var(--teal); background: white; pointer-events: auto; cursor: grab; }
+    .distance-slider input::-moz-range-thumb { width: .8rem; height: .8rem; border-radius: 50%; border: 3px solid var(--teal); background: white; pointer-events: auto; cursor: grab; }
+    .distance-slider input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .range-numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-    .explore-map { width: 100%; display: block; background: #f2f6f8; border: 1px solid #d6e1e5; border-radius: 8px; margin-top: 1rem; }
+    .explore-map { width: 100%; display: block; background: var(--soft); border: 1px solid var(--border); border-radius: 8px; margin-top: 1rem; }
     .map-marker { cursor: pointer; }
-    .map-marker circle { fill: #226d78; stroke: white; stroke-width: 2; vector-effect: non-scaling-stroke; }
-    .map-marker[aria-pressed="true"] circle { fill: #b75434; }
-    .map-marker:hover circle, .map-marker:focus circle { fill: #b75434; stroke: #193241; stroke-width: 3; }
+    .map-marker circle { fill: var(--teal); stroke: white; stroke-width: 2; vector-effect: non-scaling-stroke; }
+    .map-marker[aria-pressed="true"] circle { fill: var(--accent); }
+    .map-marker:hover circle, .map-marker:focus circle { fill: var(--accent); stroke: var(--ink); stroke-width: 3; }
     .map-marker:focus { outline: none; }
     .city-buttons { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1rem; }
     .city-buttons .button { padding: .45rem .65rem; font-size: .75rem; }
-    .city-buttons [aria-pressed="true"] { color: white; background: #226d78; }
-    .share-field { width: 100%; padding: .65rem; border: 1px solid #9aafb4; border-radius: 5px; font: inherit; margin-top: .5rem; }
-    .price { color: #263e4d; font-size: .86rem; font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .city-buttons [aria-pressed="true"] { color: white; background: var(--teal); }
+    .share-field { width: 100%; padding: .65rem; border: 1px solid var(--bar); border-radius: 5px; font: inherit; margin-top: .5rem; }
+    .price { color: var(--ink); font-size: .86rem; font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-    th, td { padding: .75rem .65rem; border-bottom: 1px solid #e8edf0; text-align: left; }
-    th { background: #f0f4f5; color: #60737e; font-size: .7rem; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; }
-    td { color: #314858; }
-    th:first-child, td:first-child { width: 3.5rem; color: #82919a; }
+    th, td { padding: .75rem .65rem; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--soft); color: var(--muted); font-size: .7rem; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; }
+    td { color: var(--ink); }
+    th:first-child, td:first-child { width: 3.5rem; color: var(--muted); }
     th:nth-last-child(-n+2), td:nth-last-child(-n+2) { text-align: right; white-space: nowrap; }
     td:nth-child(2) { font-weight: 650; }
     tbody tr:last-child td { border-bottom: 0; }
-    .status { margin: 1rem 0 0; color: #667985; font-size: .9rem; }
-    .error { color: #9a3427; }
-    footer { max-width: 70rem; margin: 1rem auto 0; padding: 0 .25rem; color: #6a7a86; font-size: .8rem; line-height: 1.55; }
+    .status { margin: 1rem 0 0; color: var(--muted); font-size: .9rem; }
+    .error { color: var(--error); }
+    footer { max-width: 70rem; margin: 1rem auto 0; padding: 0 .25rem; color: var(--muted); font-size: .8rem; line-height: 1.55; }
     @media (max-width: 600px) {
       body { padding: .65rem; }
       .hero { padding: 2.15rem 1.2rem; }
@@ -156,11 +162,13 @@
       th:nth-child(2), td:nth-child(2) { width: 39%; }
     }
   </style>
+  <link rel="stylesheet" href="theme.css">
 </head>
 <body>
   <main>
     <header class="hero">
       <div class="hero-content">
+        <button type="button" class="button" id="theme-toggle" aria-pressed="false">Dark mode</button>
         <p class="eyebrow">College-town home sales</p>
         <h1>What makes a college-town market?</h1>
         <p class="intro">Explore typical home prices and the influence of unusually large sales across 18 cities and towns.</p>
@@ -171,7 +179,7 @@
       <div class="summary" aria-live="polite"><span><strong id="city-count">—</strong> cities</span><span><strong id="sale-count">—</strong> qualifying sales</span></div>
       <div class="rule"><strong>Price scope</strong><span>Valid prices are $10,000–$5,000,000, inclusive. Q2 and Q3’s unrestricted ranking use all rows. Q1–Q6 always use the full dataset under their stated rules. Cities include their state.</span></div>
     <section class="panel" id="explore" aria-labelledby="explore-title">
-      <p class="eyebrow" style="color:#226d78">Explore the market</p>
+      <p class="eyebrow" style="color:var(--teal)">Explore the market</p>
       <h2 id="explore-title">Find the sales that matter to you</h2>
       <p class="answer">Choose a market, year, bedroom count, and budget. These filters update this exploration section. Q1–Q6 keep their full-dataset answers, and Q7–Q10 use their own controls.</p>
       <div class="controls" id="explore-controls">
@@ -213,6 +221,25 @@
       <h3>Median sale price by city in this view</h3>
       <p class="hint">City, state · Bar length shows US dollars from zero · Counts are matching sales · Cities without matches appear as no data</p>
       <div class="chart interactive-chart" id="explore-chart"></div>
+      <h3>City results for this view</h3>
+      <p class="hint">Select a column heading to sort. Cities without a price median sort last.</p>
+      <input type="hidden" id="explore-sort" value="median-desc">
+      <table id="explore-table">
+        <caption class="visually-hidden">Filtered city results, sortable by city, median price, and number of sales</caption>
+        <thead><tr><th scope="col" aria-sort="none"><button type="button" data-sort="city">City<svg viewBox="0 0 16 16" aria-hidden="true"><path/></svg></button></th><th scope="col" aria-sort="descending"><button type="button" data-sort="median">Median price<svg viewBox="0 0 16 16" aria-hidden="true"><path/></svg></button></th><th scope="col" aria-sort="none"><button type="button" data-sort="count">Sales<svg viewBox="0 0 16 16" aria-hidden="true"><path/></svg></button></th></tr></thead>
+        <tbody id="explore-table-body"></tbody>
+      </table>
+      <p class="status" id="explore-sort-status" role="status"></p>
+    </section>
+    <section class="panel" id="compare" aria-labelledby="compare-title">
+      <h2 id="compare-title">Compare two markets side by side</h2>
+      <p class="answer">Compare cities or campus areas using all sales with prices $10,000–$5,000,000 inclusive. These comparisons use the full dataset under that price rule. Exploration filters apply to the section above.</p>
+      <div class="controls">
+        <label class="control" for="compare-kind">Compare by<select id="compare-kind" disabled><option value="city">City</option><option value="campus">Campus area</option></select></label>
+        <label class="control" for="compare-left">First market<select id="compare-left" disabled><option>Loading…</option></select></label>
+        <label class="control" for="compare-right">Second market<select id="compare-right" disabled><option>Loading…</option></select></label>
+      </div>
+      <div id="comparison-cards" class="comparison-grid" aria-live="polite"></div>
     </section>
     <section class="panel" id="q1" aria-labelledby="chart-title">
       <div class="panel-head"><h2 id="chart-title">Q1. Which city has the highest median sale price?</h2></div>
@@ -321,6 +348,7 @@
       <p class="answer">Q6 divides summed annual taxes by summed sale prices for the same eligible sales. Eligible sales have a valid price, annual tax greater than zero, and annual tax strictly below 10% of the sale price. Missing values are excluded only from calculations requiring them. Sales retain their listing IDs, including sales sharing an address. Ties receive equal ranks using competition ranking. All calculations use full precision before display rounding.</p>
       <p class="answer">Q7 matches the exact bedroom count. Q8 applies the selected inclusive price range and requires both dates. Q9 uses all prices, groups by sale date, and includes zero-sale months. Q10 matches the selected campus, maximum budget, and minimum bedrooms. Its median distance uses reported miles to campus, a straight-line measure. Q7–Q10 have independent controls that leave Q1–Q6 fixed. Empty selections display a message rather than a zero median.</p>
       <p class="answer">Exploration filters apply the valid-price scope plus the selected inclusive price and distance ranges. Bedrooms match exactly. Basement values use 1 for Yes, 0 for No, and blank for Unknown. All years includes sales without a sale date; a selected year requires that date. Price medians and sale counts use all matching sales; days-on-market summaries use only matches with both dates. Exploration and question settings are saved in the URL. City map markers use median latitude and longitude across each city’s original sales. The outline uses public-domain Natural Earth geography.</p>
+      <p class="answer">The side-by-side comparison uses all valid-price sales for each selected city or campus, independently of exploration filters. Its market selections and the exploration table’s sort order are also saved in the URL. The theme toggle remembers the selected light or dark appearance on this browser.</p>
       <p class="answer">These questions use bar, slope, dot, column, and histogram charts. <a href="docs/data_description_sheet.md">Read the dataset description</a> or <a href="data/college_town_home_sales.csv">download the original CSV</a>.</p>
     </section>
     </div>
@@ -329,6 +357,7 @@
   <script src="analysis.js"></script>
   <script src="interactive.js"></script>
   <script src="explore.js"></script>
+  <script src="theme.js"></script>
   <script>
     const cutoff = 10000;
     const ceiling = 5000000;
@@ -482,6 +511,7 @@
       }
     }
 
+    initializeTheme();
     renderDashboard();
   </script>
 </body>
