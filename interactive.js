@@ -27,6 +27,8 @@ function initializeInteractiveQuestions(sourceRows) {
   selectOptions('q9-city', cities, 'Champaign, IL');
   selectOptions('q9-year', [...new Set(rows.map(row => row.year))].filter(measured).sort((a, b) => a - b), 2025);
   selectOptions('q10-campus', campuses, 'University of Illinois Urbana-Champaign');
+  const resetInputs = { 7: ['q7-beds'], 8: ['q8-min', 'q8-max'], 10: ['q10-campus', 'q10-budget', 'q10-beds'] };
+  const defaultValues = Object.fromEntries(Object.values(resetInputs).flat().map(id => [id, element(id).value]));
   for (const control of document.querySelectorAll('#q7 select, #q8 input, #q9 select, #q10 select, #q10 input')) control.disabled = false;
 
   element('q7-beds').addEventListener('change', updateQ7);
@@ -66,12 +68,27 @@ function initializeInteractiveQuestions(sourceRows) {
       .sort((a, b) => (a.median ?? Infinity) - (b.median ?? Infinity) || a.city.localeCompare(b.city));
   }
 
-  function empty(question, message) {
+  function empty(question, message, keepChart = false) {
     element(`q${question}-answer`).textContent = message;
-    const note = document.createElement('p');
+    const note = document.createElement('div');
     note.className = 'empty';
-    note.textContent = 'Try another selection to explore more sales.';
-    element(`q${question}-chart`).replaceChildren(note);
+    const text = document.createElement('p');
+    text.textContent = 'Try another selection to explore more sales, or return to the starting settings.';
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.className = 'button';
+    reset.textContent = 'Reset this question';
+    reset.addEventListener('click', () => {
+      for (const id of resetInputs[question]) element(id).value = defaultValues[id];
+      for (const id of resetInputs[question]) {
+        const input = element(id);
+        input.dispatchEvent(new Event(input.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
+      }
+      element(resetInputs[question][0]).focus();
+    });
+    note.append(text, reset);
+    if (keepChart) element(`q${question}-chart`).prepend(note);
+    else element(`q${question}-chart`).replaceChildren(note);
     results[`q${question}`] = null;
   }
 
@@ -80,8 +97,8 @@ function initializeInteractiveQuestions(sourceRows) {
     const stats = cityMedians(valid.filter(row => row.beds === beds), 'price');
     const available = stats.filter(item => item.count > 0);
     if (!available.length) {
-      empty(7, `No sales with valid prices have exactly ${beds} bedrooms.`);
       cityChart(7, stats, 'price');
+      empty(7, `No sales with valid prices have exactly ${beds} bedrooms.`, true);
       return;
     }
     const lowest = available[0].median;
@@ -105,8 +122,8 @@ function initializeInteractiveQuestions(sourceRows) {
     const stats = cityMedians(valid.filter(row => row.price >= min && row.price <= max), 'days');
     const available = stats.filter(item => item.count > 0);
     if (!available.length) {
-      empty(8, `No sales within ${money.format(min)}–${money.format(max)} have valid prices and both dates needed for days on market.`);
       cityChart(8, stats, 'days');
+      empty(8, `No sales within ${money.format(min)}–${money.format(max)} have valid prices and both dates needed for days on market.`, true);
       return;
     }
     const lowest = available[0].median;

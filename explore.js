@@ -169,6 +169,14 @@ function initializeExplore(sourceRows) {
     const maximum = readNumber('explore-price-max');
     const distanceMinimum = readNumber('explore-distance-min', distanceLimit);
     const distanceMaximum = readNumber('explore-distance-max', distanceLimit);
+    if (minimum !== null && maximum !== null && minimum > maximum) {
+      element('explore-price-min').setAttribute('aria-invalid', 'true');
+      element('explore-price-max').setAttribute('aria-invalid', 'true');
+    }
+    if (distanceMinimum !== null && distanceMaximum !== null && distanceMinimum > distanceMaximum) {
+      element('explore-distance-min').setAttribute('aria-invalid', 'true');
+      element('explore-distance-max').setAttribute('aria-invalid', 'true');
+    }
     const valid = [minimum, maximum, distanceMinimum, distanceMaximum].every(value => value !== null) && minimum <= maximum && distanceMinimum <= distanceMaximum;
     const sales = valid ? rows.filter(row => row.price !== null && row.price >= 10000 && row.price <= 5000000 &&
       row.price >= minimum && row.price <= maximum && (!campus || row.campus === campus) && (!city || row.city === city) &&
@@ -301,9 +309,18 @@ function initializeExplore(sourceRows) {
     chart.replaceChildren();
     chart.dataset.axisMax = '';
     if (!valid || !stats.some(item => item.count)) {
-      const note = document.createElement('p');
+      const note = document.createElement('div');
       note.className = 'empty';
-      note.textContent = valid ? 'No matching sales to chart. Adjust the filters to see city comparisons.' : 'The chart will update when the filter ranges are valid.';
+      const heading = document.createElement('strong');
+      heading.textContent = valid ? 'No matching sales' : 'Check the filter ranges';
+      const text = document.createElement('p');
+      text.textContent = valid ? 'Try a wider price or distance range, or reset the filters to explore all eligible sales.' : 'Each minimum must be no greater than its maximum. The chart updates as soon as the ranges are valid.';
+      const reset = document.createElement('button');
+      reset.type = 'button';
+      reset.className = 'button';
+      reset.textContent = 'Reset exploration filters';
+      reset.addEventListener('click', () => { element('explore-reset').click(); element('explore-reset').focus(); });
+      note.append(heading, text, reset);
       chart.append(note);
       return;
     }
