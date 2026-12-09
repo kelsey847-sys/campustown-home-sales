@@ -151,6 +151,7 @@ function initializeInteractiveQuestions(sourceRows) {
     const bins = Array(Math.max(1, Math.floor(Math.max(0, ...distances)) + 1)).fill(0);
     for (const value of distances) bins[Math.floor(value)]++;
     columnChart(10, bins, bins.map((count, index) => String(index)), bins.map((count, index) => `${index} to less than ${index + 1} miles: ${countFormat.format(count)} sales`));
+    element('q10-chart').dataset.median = distance === null ? '' : distance;
     results.q10 = { campus, budget, beds, count: sales.length, distanceCount: distances.length, median: distance, bins };
   }
 
@@ -159,6 +160,9 @@ function initializeInteractiveQuestions(sourceRows) {
     container.replaceChildren();
     const available = stats.filter(item => item.count > 0);
     const maximum = Math.max(1, ...available.map(item => item.median));
+    const axisMaximum = field === 'days' ? maximum * 1.1 : maximum;
+    container.dataset.axisMax = available.length ? axisMaximum : '';
+    container.dataset.axisUnit = field;
     const lowest = available[0]?.median;
     for (const item of stats) {
       const line = document.createElement('div');
@@ -174,7 +178,7 @@ function initializeInteractiveQuestions(sourceRows) {
         mark.className = field === 'price' ? 'bar' : 'dot';
         if (field === 'price') mark.style.setProperty('--width', `${item.median / maximum * 100}%`);
         else {
-          mark.style.left = `${item.median / maximum * 90}%`;
+          mark.style.left = `${item.median / axisMaximum * 100}%`;
           if (item.median === lowest) mark.style.background = 'var(--accent)';
         }
         track.append(mark);
