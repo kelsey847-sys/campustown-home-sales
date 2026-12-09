@@ -185,10 +185,12 @@
       </div>
     </header>
     <nav class="section-nav" aria-label="Report sections"><a href="#explore">Explore</a><a href="#compare">Compare</a><a href="#analysis">Q1–Q10</a><a href="#insights">Insights</a><a href="#methods">Methods</a></nav>
-    <div class="content">
+    <div class="content" id="report-content" aria-busy="true">
+      <div class="page-status" id="page-status" role="status" aria-live="polite"><span class="loading-spinner" aria-hidden="true"></span><div><strong id="page-status-title">Loading home sales</strong><p id="page-status-message">Reading the dataset and calculating the report. This may take a moment.</p></div><button type="button" class="button" id="retry-load" hidden>Try again</button></div>
+      <noscript><p class="empty">Enable JavaScript and refresh this page to load the calculations, charts, and filters.</p></noscript>
       <div class="summary" aria-live="polite"><span><strong id="city-count">—</strong> cities</span><span><strong id="sale-count">—</strong> qualifying sales</span></div>
       <div class="rule"><strong>Price scope</strong><span>Valid prices are $10,000–$5,000,000, inclusive. Q2 and Q3’s unrestricted ranking use all rows. Q1–Q6 always use the full dataset under their stated rules. Cities include their state.</span></div>
-    <section class="panel" id="explore" aria-labelledby="explore-title">
+    <section class="panel" id="explore" aria-labelledby="explore-title" tabindex="-1">
       <p class="eyebrow" style="color:var(--teal)">Explore the market</p>
       <h2 id="explore-title">Find the sales that matter to you</h2>
       <p class="answer">Choose a market, year, bedroom count, and budget. These filters update this exploration section. Q1–Q6 keep their full-dataset answers, and Q7–Q10 use their own controls.</p>
@@ -198,9 +200,9 @@
         <label class="control" for="explore-campus">Campus area<select id="explore-campus" disabled><option value="">All campus areas</option></select></label>
         <label class="control" for="explore-city">City<select id="explore-city" disabled><option value="">All cities</option></select></label>
         <label class="control" for="explore-year">Sale year<select id="explore-year" disabled><option value="">All years</option></select></label>
-        <label class="control" for="explore-beds">Bedrooms, exactly<select id="explore-beds" disabled><option value="">Any bedroom count</option></select></label>
-        <label class="control" for="explore-price-min">Minimum price, USD<input id="explore-price-min" type="number" min="0" step="any" value="10000" disabled></label>
-        <label class="control" for="explore-price-max">Maximum price, USD<input id="explore-price-max" type="number" min="0" step="any" value="5000000" disabled></label>
+        <label class="control" for="explore-beds">Bedrooms, exactly<select id="explore-beds" disabled><option value="">Any</option></select></label>
+        <label class="control" for="explore-price-min">Minimum price, USD<input id="explore-price-min" type="number" min="0" step="any" value="10000" aria-errormessage="explore-status" disabled></label>
+        <label class="control" for="explore-price-max">Maximum price, USD<input id="explore-price-max" type="number" min="0" step="any" value="5000000" aria-errormessage="explore-status" disabled></label>
         <label class="control" for="explore-basement">Basement<select id="explore-basement" disabled><option value="">Any</option><option value="1">Yes</option><option value="0">No</option><option value="unknown">Unknown</option></select></label>
         <fieldset class="range-control">
           <legend>Distance from campus, miles</legend>
@@ -209,8 +211,8 @@
             <input id="explore-distance-max-slider" type="range" min="0" max="15.1" step="any" value="15.1" aria-label="Maximum distance from campus slider" disabled>
           </div>
           <div class="range-numbers">
-            <label class="control" for="explore-distance-min">Minimum miles<input id="explore-distance-min" type="number" min="0" max="15.1" step="any" value="0" disabled></label>
-            <label class="control" for="explore-distance-max">Maximum miles<input id="explore-distance-max" type="number" min="0" max="15.1" step="any" value="15.1" disabled></label>
+            <label class="control" for="explore-distance-min">Minimum miles<input id="explore-distance-min" type="number" min="0" max="15.1" step="any" value="0" aria-errormessage="explore-status" disabled></label>
+            <label class="control" for="explore-distance-max">Maximum miles<input id="explore-distance-max" type="number" min="0" max="15.1" step="any" value="15.1" aria-errormessage="explore-status" disabled></label>
           </div>
         </fieldset>
       </div>
@@ -336,10 +338,10 @@
     <section class="panel" id="q8" aria-labelledby="q8-title">
       <h2 id="q8-title">Q8. Which city has the shortest median days on market within a price range?</h2>
       <div class="controls">
-        <label class="control" for="q8-min">Minimum price, USD<input id="q8-min" type="number" min="0" step="any" value="250000" disabled></label>
-        <label class="control" for="q8-max">Maximum price, USD<input id="q8-max" type="number" min="0" step="any" value="450000" disabled></label>
+        <label class="control" for="q8-min">Minimum price, USD<input id="q8-min" type="number" min="0" step="any" value="250000" aria-describedby="q8-help" aria-errormessage="q8-answer" disabled></label>
+        <label class="control" for="q8-max">Maximum price, USD<input id="q8-max" type="number" min="0" step="any" value="450000" aria-describedby="q8-help" aria-errormessage="q8-answer" disabled></label>
       </div>
-      <p class="hint">Type any amounts. Endpoints are included. The $10,000–$5,000,000 scope still applies.</p>
+      <p class="hint" id="q8-help">Type any amounts. Endpoints are included. The $10,000–$5,000,000 scope still applies.</p>
       <p class="answer" id="q8-answer" aria-live="polite">Loading market-speed comparisons…</p>
       <h3>Median days on market by city within the selected price range</h3>
       <p class="hint">City, state · Dot position shows days from listing to contract, starting at zero · Shortest median highlighted · Counts require both dates</p>
@@ -360,10 +362,10 @@
       <h2 id="q10-title">Q10. How far from campus are homes within your budget and bedroom needs?</h2>
       <div class="controls">
         <label class="control" for="q10-campus">Campus area<select id="q10-campus" disabled><option>Loading…</option></select></label>
-        <label class="control" for="q10-budget">Maximum budget, USD<input id="q10-budget" type="number" min="0" step="any" value="300000" disabled></label>
-        <label class="control" for="q10-beds">Minimum bedrooms<input id="q10-beds" type="number" min="0" step="1" value="3" disabled></label>
+        <label class="control" for="q10-budget">Maximum budget, USD<input id="q10-budget" type="number" min="0" step="any" value="300000" aria-describedby="q10-help" aria-errormessage="q10-answer" disabled></label>
+        <label class="control" for="q10-beds">Minimum bedrooms<input id="q10-beds" type="number" min="0" step="1" value="3" aria-describedby="q10-help" aria-errormessage="q10-answer" disabled></label>
       </div>
-      <p class="hint">Budget and minimum bedrooms are inclusive. The $10,000–$5,000,000 price scope still applies.</p>
+      <p class="hint" id="q10-help">Budget and minimum bedrooms are inclusive. The $10,000–$5,000,000 price scope still applies.</p>
       <p class="answer" id="q10-answer" aria-live="polite">Loading campus distances…</p>
       <h3>Distance to campus for matching sales</h3>
       <p class="hint">Horizontal axis = straight-line distance in one-mile intervals · Vertical height = number of sales from zero · Each label is an interval’s lower bound</p>
@@ -407,6 +409,7 @@
   <script src="theme.js"></script>
   <script src="insights.js"></script>
   <script src="charts.js"></script>
+  <script src="navigation.js"></script>
   <script>
     const cutoff = 10000;
     const ceiling = 5000000;
@@ -513,7 +516,15 @@
         initializeExplore(sales);
         renderDataQualityInsight(sales);
         initializeChartPresentation();
+        document.getElementById("report-content").setAttribute("aria-busy", "false");
+        document.getElementById("page-status").hidden = true;
       } catch (error) {
+        document.getElementById("report-content").setAttribute("aria-busy", "false");
+        document.getElementById("page-status").dataset.state = "error";
+        document.getElementById("page-status-title").textContent = "We couldn’t load the sales data";
+        document.getElementById("page-status-message").textContent = "Check your connection and try again. The report needs its original CSV to calculate the results.";
+        document.getElementById("retry-load").hidden = false;
+        for (const input of document.querySelectorAll("#explore input, #explore select, #explore button, #compare select, #q7 select, #q8 input, #q9 select, #q10 select, #q10 input")) input.disabled = true;
         document.getElementById("chart-status").textContent = error.message;
         document.getElementById("chart-status").classList.add("error");
         document.getElementById("table-status").textContent = "Check that the site is served from the repository root and the CSV is available.";
@@ -571,6 +582,8 @@
     }
 
     initializeTheme();
+    initializeReportNavigation();
+    document.getElementById("retry-load").addEventListener("click", () => location.reload());
     renderDashboard();
   </script>
 </body>
