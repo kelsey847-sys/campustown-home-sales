@@ -9,10 +9,10 @@
       document.documentElement.dataset.theme = savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     } catch { document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
   </script>
-  <title>College-Town Home Sales | Prices and Outliers</title>
+  <title>Campus Home Sales | College-Town Market Report</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap" rel="stylesheet">
   <link rel="icon" href="data:,">
   <style>
     :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink); background: var(--canvas); }
@@ -168,18 +168,23 @@
     }
   </style>
   <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="design.css">
 </head>
 <body>
+  <a class="skip-link" href="#explore">Skip to exploration</a>
   <main>
     <header class="hero">
+      <div class="masthead"><a class="brand" href="#top" aria-label="Campus Home Sales home"><span class="brand-mark" aria-hidden="true">CH</span><span>Campus Home Sales</span></a><button type="button" class="button" id="theme-toggle" aria-pressed="false">Dark mode</button></div>
+      <div class="hero-grid" id="top">
       <div class="hero-content">
-        <button type="button" class="button" id="theme-toggle" aria-pressed="false">Dark mode</button>
-        <p class="eyebrow">College-town home sales</p>
-        <h1>What makes a college-town market?</h1>
-        <p class="intro">Explore typical home prices and the influence of unusually large sales across 18 cities and towns.</p>
-        <nav aria-label="Sections"><a href="#explore">Explore sales</a><a href="#compare">Compare markets</a><a href="#q1">Q1 · Prices</a><a href="#q2">Q2 · Outliers</a><a href="#q3">Q3 · Rankings</a><a href="#q4">Q4 · Annual change</a><a href="#q5">Q5 · Market speed</a><a href="#q6">Q6 · Property taxes</a><a href="#q7">Q7 · Bedrooms</a><a href="#q8">Q8 · Price ranges</a><a href="#q9">Q9 · Monthly sales</a><a href="#q10">Q10 · Campus distance</a><a href="#insights">Insights</a></nav>
+        <p class="eyebrow">The college-town market report</p>
+        <h1>College towns.<br>Housing markets.</h1>
+        <p class="intro">Explore what homes sell for, how quickly they move, and what it costs to live near campus.</p>
+      </div>
+      <aside class="coverage" aria-label="Dataset coverage"><p class="eyebrow">A closer look at campus communities</p><dl><div><dt>Recorded home sales</dt><dd id="total-record-count">—</dd></div><div><dt>Campus areas</dt><dd id="campus-count">—</dd></div><div><dt>Cities and towns</dt><dd id="coverage-city-count">—</dd></div></dl><p>Explore the data, compare markets, and follow the analysis.</p></aside>
       </div>
     </header>
+    <nav class="section-nav" aria-label="Report sections"><a href="#explore">Explore</a><a href="#compare">Compare</a><a href="#analysis">Q1–Q10</a><a href="#insights">Insights</a><a href="#methods">Methods</a></nav>
     <div class="content">
       <div class="summary" aria-live="polite"><span><strong id="city-count">—</strong> cities</span><span><strong id="sale-count">—</strong> qualifying sales</span></div>
       <div class="rule"><strong>Price scope</strong><span>Valid prices are $10,000–$5,000,000, inclusive. Q2 and Q3’s unrestricted ranking use all rows. Q1–Q6 always use the full dataset under their stated rules. Cities include their state.</span></div>
@@ -187,6 +192,8 @@
       <p class="eyebrow" style="color:var(--teal)">Explore the market</p>
       <h2 id="explore-title">Find the sales that matter to you</h2>
       <p class="answer">Choose a market, year, bedroom count, and budget. These filters update this exploration section. Q1–Q6 keep their full-dataset answers, and Q7–Q10 use their own controls.</p>
+      <div class="explore-workspace">
+      <div class="explore-filter-panel">
       <div class="controls" id="explore-controls">
         <label class="control" for="explore-campus">Campus area<select id="explore-campus" disabled><option value="">All campus areas</option></select></label>
         <label class="control" for="explore-city">City<select id="explore-city" disabled><option value="">All cities</option></select></label>
@@ -210,6 +217,8 @@
       <div class="explore-actions"><button type="button" class="button" id="explore-reset" disabled>Reset exploration filters</button><button type="button" class="button" id="share-view" disabled>Copy link to this view</button></div>
       <p class="status" id="share-status" role="status"></p>
       <label class="control" id="share-fallback-label" for="share-fallback" hidden>Copy this address<input class="share-field" id="share-fallback" readonly></label>
+      </div>
+      <div class="explore-map-panel">
       <p class="answer" id="explore-status" aria-live="polite">Loading exploration data…</p>
       <dl class="explore-stats">
         <div class="stat-card"><dt>Matching sales</dt><dd id="explore-count">—</dd><small>Within the valid-price scope</small></div>
@@ -223,9 +232,15 @@
       <p class="status" id="map-selection" aria-live="polite">All cities selected.</p>
       <div class="city-buttons" id="map-city-buttons" aria-label="Choose a city"></div>
       <p class="hint">Map outline made with <a href="https://www.naturalearthdata.com/">Natural Earth</a>. All city coordinates are computed from the home sales dataset.</p>
+      </div>
+      </div>
+      <div class="explore-results-grid">
+      <div>
       <h3>Median sale price by city in this view</h3>
       <p class="hint">City, state · Bar length shows US dollars from zero · Counts are matching sales · Cities without matches appear as no data</p>
       <div class="chart interactive-chart" id="explore-chart"></div>
+      </div>
+      <div>
       <h3>City results for this view</h3>
       <p class="hint">Select a column heading to sort. Cities without a price median sort last.</p>
       <input type="hidden" id="explore-sort" value="median-desc">
@@ -235,6 +250,8 @@
         <tbody id="explore-table-body"></tbody>
       </table>
       <p class="status" id="explore-sort-status" role="status"></p>
+      </div>
+      </div>
     </section>
     <section class="panel" id="compare" aria-labelledby="compare-title">
       <h2 id="compare-title">Compare two markets side by side</h2>
@@ -246,6 +263,7 @@
       </div>
       <div id="comparison-cards" class="comparison-grid" aria-live="polite"></div>
     </section>
+    <div class="section-heading" id="analysis"><p class="eyebrow">The analysis</p><h2>Ten questions about the market</h2><p>Q1–Q6 show the full dataset under each question’s rules. Q7–Q10 respond to the settings you choose.</p><nav class="question-nav" aria-label="Analysis questions"><a href="#q1">Q1</a><a href="#q2">Q2</a><a href="#q3">Q3</a><a href="#q4">Q4</a><a href="#q5">Q5</a><a href="#q6">Q6</a><a href="#q7">Q7</a><a href="#q8">Q8</a><a href="#q9">Q9</a><a href="#q10">Q10</a></nav></div>
     <section class="panel" id="q1" aria-labelledby="chart-title">
       <div class="panel-head"><h2 id="chart-title">Q1. Which city has the highest median sale price?</h2></div>
       <p class="answer" id="q1-answer">Calculating the median for each city…</p>
@@ -366,7 +384,7 @@
         </div>
       </article>
     </section>
-    <section class="panel" aria-labelledby="methods-title">
+    <section class="panel" id="methods" aria-labelledby="methods-title">
       <h2 id="methods-title">Data and methods</h2>
       <p class="answer">Valid prices are $10,000–$5,000,000 inclusive. Cities combine city and state. Campus areas use the university field. Q2 uses all prices, as does Q3’s unrestricted ranking. Q4 uses the sale date’s calendar year and compares medians. Q5 uses contract date minus list date in whole days, with both dates required. Blank dates are excluded from this calculation, and a same-day contract counts as zero days.</p>
       <p class="answer">Q6 divides summed annual taxes by summed sale prices for the same eligible sales. Eligible sales have a valid price, annual tax greater than zero, and annual tax strictly below 10% of the sale price. Missing values are excluded only from calculations requiring them. Sales retain their listing IDs, including sales sharing an address. Ties receive equal ranks using competition ranking. All calculations use full precision before display rounding.</p>
@@ -479,6 +497,9 @@
         document.getElementById("table-status").textContent = "";
         renderMeanComparison(allGroups);
         const sales = rows.map(row => Object.fromEntries(headers.map((header, index) => [header, row[index] ?? ""])));
+        document.getElementById("total-record-count").textContent = sales.length.toLocaleString("en-US");
+        document.getElementById("campus-count").textContent = new Set(sales.map(sale => sale.university)).size;
+        document.getElementById("coverage-city-count").textContent = new Set(sales.map(sale => `${sale.city}, ${sale.state}`)).size;
         renderAdditionalQuestions(sales);
         initializeInteractiveQuestions(sales);
         initializeExplore(sales);
