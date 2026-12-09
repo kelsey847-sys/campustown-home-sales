@@ -299,6 +299,7 @@ function initializeExplore(sourceRows) {
   function renderChart(stats, valid) {
     const chart = element('explore-chart');
     chart.replaceChildren();
+    chart.dataset.axisMax = '';
     if (!valid || !stats.some(item => item.count)) {
       const note = document.createElement('p');
       note.className = 'empty';
@@ -307,6 +308,8 @@ function initializeExplore(sourceRows) {
       return;
     }
     const maximum = Math.max(...stats.map(item => item.median ?? 0));
+    chart.dataset.axisMax = maximum;
+    chart.dataset.axisUnit = 'price';
     for (const item of stats) {
       const line = document.createElement('div');
       line.className = 'row';

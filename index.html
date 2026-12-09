@@ -286,7 +286,8 @@
       <p class="answer" id="q2-answer">Calculating means and medians…</p>
       <p class="answer" id="q2-explanation"></p>
       <h3>Mean and median sale price by city</h3>
-      <p class="legend">City, state · Bar lengths show US dollars from zero · Upper gray bar = median · Lower teal bar = mean · Largest percentage gap highlighted in rust</p>
+      <p class="hint">City, state · Sale price in US dollars · Ordered by the percentage gap between mean and median</p>
+      <div class="chart-legend" aria-label="Chart legend"><span><i class="legend-swatch median-swatch" aria-hidden="true"></i>Median, upper bar</span><span><i class="legend-swatch mean-swatch" aria-hidden="true"></i>Mean, lower bar</span><span><i class="legend-swatch accent-swatch" aria-hidden="true"></i>Largest percentage gap</span></div>
       <div class="chart" id="q2-chart" aria-label="Paired horizontal bars of mean and median sale price"></div>
     </section>
     <section class="panel" id="q3" aria-labelledby="q3-title">
@@ -301,7 +302,8 @@
       <h2 id="q4-title">Q4. How did campus median prices change from 2024 to 2025?</h2>
       <p class="answer" id="q4-answer">Calculating annual price changes…</p>
       <h3>Change in median sale price, 2024–2025</h3>
-      <p class="hint">Campus area · Percent change · Rust marks the largest increase, blue marks decreases · Only valid prices, grouped by sale year</p>
+      <p class="hint">Campus area · Percent change · Valid prices, grouped by sale year</p>
+      <div class="chart-legend" aria-label="Chart legend"><span><i class="legend-swatch accent-swatch" aria-hidden="true"></i>Largest increase</span><span><i class="legend-swatch blue-swatch" aria-hidden="true"></i>Decrease</span><span><i class="legend-swatch median-swatch" aria-hidden="true"></i>Other campus areas</span></div>
       <div id="q4-chart" class="change-chart"></div>
       <details><summary>View annual medians and sale counts</summary><div id="q4-table"></div></details>
     </section>
@@ -309,7 +311,8 @@
       <h2 id="q5-title">Q5. Which campus areas sell fastest and slowest?</h2>
       <p class="answer" id="q5-answer">Calculating days on market…</p>
       <h3>Median days on market by campus area</h3>
-      <p class="hint">Dot plot · Days from listing to contract · Valid prices and both dates required · Rust = slowest, blue = fastest</p>
+      <p class="hint">Dot plot · Days from listing to contract · Valid prices and both dates required</p>
+      <div class="chart-legend" aria-label="Chart legend"><span><i class="legend-swatch accent-swatch" aria-hidden="true"></i>Slowest</span><span><i class="legend-swatch blue-swatch" aria-hidden="true"></i>Fastest, including ties</span></div>
       <div id="q5-chart" class="dot-chart"></div>
       <details><summary>View medians and eligible sale counts</summary><div id="q5-table"></div></details>
     </section>
@@ -317,7 +320,8 @@
       <h2 id="q6-title">Q6. Where is the annual property tax burden highest?</h2>
       <p class="answer" id="q6-answer">Calculating property tax ratios…</p>
       <h3>Total annual property tax as a percent of total sale price</h3>
-      <p class="hint">Campus area · Ratio of sums, expressed as a percentage · Rust = highest, blue = lowest</p>
+      <p class="hint">Campus area · Ratio of sums, expressed as a percentage</p>
+      <div class="chart-legend" aria-label="Chart legend"><span><i class="legend-swatch accent-swatch" aria-hidden="true"></i>Highest tax burden</span><span><i class="legend-swatch blue-swatch" aria-hidden="true"></i>Lowest tax burden</span></div>
       <div id="q6-chart" class="tax-chart"></div>
       <details><summary>View tax totals, price totals, and eligible sale counts</summary><div id="q6-table"></div></details>
     </section>
@@ -396,11 +400,13 @@
     </div>
   </main>
   <footer>Source: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026. Values are as reported by the source. Prices are shown in whole US dollars. Q1 uses $10,000–$5,000,000 inclusive. Q2 uses all rows and calculates the gap as 100 × (mean − median) / median. Blank prices are excluded rather than treated as zero. These answers use the full dataset under each question’s rules.</footer>
+  <div id="chart-tooltip" role="tooltip" hidden></div>
   <script src="analysis.js"></script>
   <script src="interactive.js"></script>
   <script src="explore.js"></script>
   <script src="theme.js"></script>
   <script src="insights.js"></script>
+  <script src="charts.js"></script>
   <script>
     const cutoff = 10000;
     const ceiling = 5000000;
@@ -467,6 +473,8 @@
         document.getElementById("city-count").textContent = cities.length;
         document.getElementById("sale-count").textContent = qualifyingSales.toLocaleString("en-US");
         const maximum = cities[0].value;
+        chart.dataset.axisMax = maximum;
+        chart.dataset.axisUnit = "price";
         const winners = cities.filter(item => item.value === maximum);
         document.getElementById("q1-answer").textContent = `${winners.map(item => `${item.city}, ${item.state}`).join(" and ")} ${winners.length === 1 ? "has" : "have"} the highest median sale price at ${money.format(maximum)}. All 18 cities are shown below, using ${qualifyingSales.toLocaleString("en-US")} sales within the price scope.`;
         for (const item of cities) {
@@ -504,6 +512,7 @@
         initializeInteractiveQuestions(sales);
         initializeExplore(sales);
         renderDataQualityInsight(sales);
+        initializeChartPresentation();
       } catch (error) {
         document.getElementById("chart-status").textContent = error.message;
         document.getElementById("chart-status").classList.add("error");
@@ -534,12 +543,13 @@
       }).join(" ");
       const maximum = Math.max(...stats.flatMap(item => [item.mean, item.median]));
       const chart = document.getElementById("q2-chart");
+      chart.dataset.axisMax = maximum;
+      chart.dataset.axisUnit = "price";
       for (const item of stats) {
         const line = document.createElement("div");
         line.className = winners.includes(item) ? "row winner" : "row";
         const label = cell("span", `${item.city}, ${item.state}`);
         label.className = "city";
-        label.title = label.textContent;
         const bars = document.createElement("div");
         bars.className = "q2-bars";
         for (const metric of ["median", "mean"]) {
@@ -552,8 +562,9 @@
           track.append(bar);
           bars.append(track);
         }
-        const values = cell("span", `Median ${money.format(item.median)} · Mean ${money.format(item.mean)} · Gap ${item.gap.toFixed(1)}%`);
+        const values = document.createElement("span");
         values.className = "q2-value";
+        values.append(cell("span", `Median ${money.format(item.median)}`), cell("span", `Mean ${money.format(item.mean)}`), cell("small", `Gap ${item.gap.toFixed(1)}%`));
         line.append(label, bars, values);
         chart.append(line);
       }
